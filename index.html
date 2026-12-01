@@ -6,140 +6,288 @@
 <title>Literature drawer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday research tool: calm, friendly, uncluttered
-   IDEA a reprint drawer: one tidy card per paper, opened when you need it
-   PICTURE the card list itself, filtered by project tabs
-   COLOUR charcoal ground #16181d, warm white text, amber #e0a43a for actions, soft project hues
-   TYPE Fraunces for titles, Source Sans 3 for everything else
-   LAYOUT title and Add button; project tabs; search; cards; reference list and backup at the bottom. One column, max 900px */
-:root{color-scheme:dark;--bg:#16181d;--card:#1c1f25;--ink:#ece8e1;--mute:#a29e96;--rule:#2a2d35;--rule2:#3d414b;--panel:#20232a;--accent:#e0a43a;--onacc:#16181d;--warn:#ee8e7a}
+:root{--bg:#f6f0e7;--paper:#fffcf7;--ink:#3b3029;--muted:#857567;--faint:#b5a698;--line:#eadfd1;
+  --accent:#cf8466;--accent-text:#a0533a;--accent-ink:#2b140b;--accent-soft:#f6e4d9;--col-bg:#fbf5ee;
+  --flag:#b9802a;--flag-soft:#f7ead0;--star:#d9a03f;--shadow:0 12px 40px rgba(70,45,25,.14);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1a16;--paper:#27211c;--ink:#f1e7dc;--muted:#ab9c8d;--faint:#716559;--line:#3a312a;
+  --accent:#e19c7f;--accent-text:#eba98e;--accent-ink:#2a160d;--accent-soft:#412e24;--col-bg:#2d2621;
+  --flag:#deaa5c;--flag-soft:#3e301c;--star:#efc062;--shadow:0 12px 40px rgba(0,0,0,.45);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
-.page{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding:28px 0 16px}
-h1{font:600 clamp(34px,5vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0}
-.sub{margin:6px 0 0;color:var(--mute)}
-.btn{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);font-weight:600;cursor:pointer;font-size:16px}
-.ghost{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-size:15px}
-.ghost:hover{border-color:var(--accent)}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button:disabled{opacity:.5;cursor:default}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;border-top:3px solid var(--accent);padding-top:14px}
-.tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-weight:500;white-space:nowrap}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
-.tab .n{opacity:.65;font-variant-numeric:tabular-nums}
-.tab.edit{border-style:dashed;color:var(--mute)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 16px}
-.bar input{flex:1 1 240px}
-input,select,textarea{font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid var(--rule2);border-radius:9px;background:var(--panel);width:100%}
-.bar select{width:auto;min-height:46px}
-.bar input{min-height:46px}
-.list{display:grid;gap:10px;padding-bottom:28px}
-.card{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--rule);border-radius:12px;background:var(--card)}
-.card.open{border-color:var(--rule2);box-shadow:0 1px 0 var(--rule)}
-.star{width:46px;align-self:start;margin-top:8px;height:40px;border:0;background:none;font-size:21px;line-height:1;color:var(--rule2);cursor:pointer}
-.star[aria-pressed=true]{color:#f2c14e}
-.row{display:block;text-align:left;width:100%;padding:12px 16px 12px 0;border:0;background:none;cursor:pointer}
-.cite{font-weight:600}
-.ttl{display:block;font:500 20px/1.3 Fraunces,Georgia,serif;margin:2px 0 8px}
-.ttl.miss{color:var(--mute);font-style:italic}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px;background:color-mix(in srgb,var(--c) 20%,transparent);color:color-mix(in srgb,var(--c) 65%,#fff)}
-.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--rule2);color:var(--mute)}
-.pill.reading{border-color:var(--accent);color:var(--accent)}
-.pill.read{background:var(--panel);border-color:var(--panel);color:var(--ink)}
-.pill.cited{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
-.pill.chk{border-color:var(--warn);color:var(--warn)}
-.body{grid-column:1/-1;padding:0 18px 16px 46px}
-.full{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:var(--panel);font-size:15px;overflow-wrap:anywhere}
-.body h4{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}
-.pts{margin:0;padding-left:1.15em}
-.pts li{margin:3px 0}
-.body p{margin:0}
-.notes{white-space:pre-wrap;color:var(--mute)}
-.warnbox{margin-top:12px;padding:10px 12px;border:1px solid var(--warn);border-radius:9px;color:var(--warn);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.acts a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--rule2);font-size:15px;color:inherit;text-decoration:none}
-.acts label{display:inline-flex;align-items:center;gap:8px;font-size:15px}
-.acts select{width:auto;min-height:42px;padding:6px 10px}
-.empty{padding:34px 20px;border:1px dashed var(--rule2);border-radius:12px;text-align:center;color:var(--mute)}
-.empty b{display:block;color:var(--ink);font:600 20px/1.3 Fraunces,Georgia,serif;margin-bottom:6px}
-.foot{display:grid;gap:12px;padding:0 0 48px}
-details.box{border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
-details.box>summary{cursor:pointer;padding:16px 18px;font:600 20px/1.2 Fraunces,Georgia,serif;list-style-position:inside}
-details.box>summary small{font:400 15px "Source Sans 3",sans-serif;color:var(--mute);margin-left:6px}
-.boxin{padding:0 18px 18px}
-.boxin .acts{margin-top:0}
-.bib{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:9px}
-.bib li{padding-left:2em;text-indent:-2em;font-size:15px;overflow-wrap:anywhere}
-.tip{font-size:14px;color:var(--mute);margin:10px 0 0}
-dialog{width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:1px solid var(--rule2);border-radius:16px;padding:0;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.62)}
-.din{padding:22px 22px 0}
-.din h2{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 14px}
-.look{padding:14px;border-radius:12px;background:var(--panel);margin-bottom:18px}
-.look label{font-weight:600}
-.look .hint{font-size:14px;color:var(--mute);margin:2px 0 8px}
-.look textarea{min-height:70px;background:var(--bg)}
-.boxin input,.boxin select{background:var(--bg)}
-.look .acts{margin-top:10px}
-.msg{font-size:14.5px;color:var(--mute)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-.fl{display:grid;gap:5px;font-size:14px;font-weight:600}
-.fl small{font-weight:400;color:var(--mute)}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent-text)}
+.app{height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+.top h1{font:700 24px/1 var(--f-display);letter-spacing:-.02em;margin:0 10px 0 0}
+.top .search{flex:1 1 260px;max-width:520px}
+.top .search input{width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font-size:16px}
+.top .sp{flex:1}
+.btn{min-height:36px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--flag)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pill{font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap;background:none;cursor:pointer}
+.pill.ok{border-style:solid;color:var(--accent-text);border-color:var(--accent-soft);background:var(--accent-soft)}
+.pill.busy{border-style:solid;color:var(--ink);border-color:var(--line);background:var(--paper)}
+.pill.err{border-style:solid;color:var(--flag);border-color:var(--flag-soft);background:var(--flag-soft)}
+.main{flex:1;display:grid;grid-template-columns:220px minmax(0,1fr) 420px;min-height:0}
+/* sidebar */
+.side{border-right:1px solid var(--line);overflow:auto;padding:14px 10px 24px;display:flex;flex-direction:column;gap:2px}
+.side h4{display:flex;justify-content:space-between;align-items:center;margin:14px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.side h4:first-child{margin-top:0}
+.side h4 button{border:0;background:none;color:var(--accent-text);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 4px}
+.si{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:0 9px;border:0;border-radius:7px;background:none;text-align:left;font-weight:500}
+.si:hover{background:var(--paper)}
+.si[aria-current=true]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.si .ic{width:16px;text-align:center;flex:none;color:var(--muted);font-size:13px}
+.si .ring{width:10px;height:10px;border-radius:50%;border:1.6px solid var(--muted);margin:0 3px;flex:none}
+.si .ring.reading{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.si .ring.read{background:var(--muted)}
+.si .dot{width:10px;height:10px;border-radius:50%;background:var(--c);margin:0 3px;flex:none}
+.si .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si .n{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.si.drop{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+.si.addp{color:var(--muted);font-weight:500}
+/* list */
+.mid{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+.midhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.midhead h2{font:500 20px/1.2 var(--f-display);margin:0}
+.midhead .cnt{color:var(--muted);font-size:14px}
+.midhead .grow{flex:1}
+#mobside{display:none;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px;flex:1}
+.tw{flex:1;overflow:auto}
+table.items{width:100%;border-collapse:collapse;table-layout:fixed}
+.items th{position:sticky;top:0;z-index:1;background:var(--paper);text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:0;border-bottom:1px solid var(--line)}
+.items th button{width:100%;border:0;background:none;text-align:left;padding:9px 10px;font-weight:600;color:inherit;white-space:nowrap}
+.items th button:hover{color:var(--ink)}
+.items th[aria-sort=ascending] button::after{content:" ↑";color:var(--accent-text)}
+.items th[aria-sort=descending] button::after{content:" ↓";color:var(--accent-text)}
+.items col.c-star{width:38px}.items col.c-auth{width:22%}.items col.c-year{width:64px}.items col.c-stat{width:104px}
+.items td{padding:0 10px;height:38px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.items tbody tr{cursor:default}
+.items tbody tr:hover{background:var(--col-bg)}
+.items tbody tr[aria-selected=true]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.items tbody tr[aria-selected=true] td{font-weight:500}
+.items tbody tr.dragging{opacity:.4}
+.items td.c-star{padding:0;text-align:center}
+.stb{border:0;background:none;width:100%;height:36px;font-size:16px;color:var(--faint);padding:0}
+.stb.on{color:var(--star)}
+.stb:hover{color:var(--star)}
+.tt{display:flex;align-items:center;gap:7px}
+.tt .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt .dots{display:flex;gap:3px;flex:none}
+.tt .dots span{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chk{flex:none;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--flag);border:1px solid var(--flag);border-radius:4px;padding:0 4px;line-height:15px}
+.sub{display:none}
+.muted{color:var(--muted)}
+.stc{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.stc::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.stc.reading{color:var(--accent-text)}.stc.reading::before{background:currentColor}
+.stc.read::before,.stc.cited::before{background:currentColor}
+.listempty{padding:40px 24px;text-align:center;color:var(--muted)}
+.listempty b{display:block;color:var(--ink);font:500 19px var(--f-display);margin-bottom:6px}
+/* notes pane */
+.pane{border-left:1px solid var(--line);overflow:auto;background:var(--paper)}
+.pempty{height:100%;display:grid;place-items:center;text-align:center;color:var(--faint);padding:30px}
+#form{display:flex;flex-direction:column;gap:14px;padding:16px 18px 30px}
+.phead{display:flex;align-items:center;gap:8px;min-height:0;margin-bottom:-8px}
+.phead .saved:empty{display:none}
+.phead .back{display:none}
+.saved{font-size:12.5px;color:var(--muted);margin-left:auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span,.lab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field small{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+.pane input:not([type=checkbox]),.pane select,.pane textarea,dialog input:not([type=checkbox]),dialog select,dialog textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.pane textarea,dialog textarea{resize:vertical;line-height:1.45}
+.pane textarea:focus,.pane input:focus{border-color:var(--accent);outline:none;background:var(--paper)}
+#f-points,#f-use,#f-notes{overflow:hidden;resize:none}
+#f-title{resize:none;overflow:hidden;font:500 21px/1.3 var(--f-display);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:2px 0 6px}
+#f-title:focus{border-bottom-color:var(--accent);background:transparent}
+.cite{margin:0;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14.5px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.warn{padding:10px 12px;border-radius:8px;background:var(--flag-soft);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14.5px}
+.look{padding:12px;border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px}
+.look textarea{background:var(--paper)!important;min-height:56px}
+.msg{font-size:13.5px;color:var(--muted)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
 .wide{grid-column:1/-1}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
-.checks label{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 12px;border:1px solid var(--rule2);border-radius:9px;font-weight:500;cursor:pointer}
-.checks input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
-details.more{margin-top:12px}
-details.more summary{cursor:pointer;color:var(--accent);font-weight:500;padding:6px 0}
-.dfoot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:14px 22px;margin-top:18px;border-top:1px solid var(--rule);background:var(--card)}
-.dfoot .del{margin-right:auto;color:var(--warn);border-color:var(--warn)}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-bottom:8px;align-items:center}
-.prow .x{color:var(--warn);border-color:var(--warn)}
+.checks label{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;font-weight:500;cursor:pointer;background:var(--paper)}
+.checks label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.checks input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inline select{width:auto!important}
+details.more>summary,details.sec>summary{cursor:pointer;font-weight:600;padding:4px 0}
+details.more[open]>summary{margin-bottom:10px}
+.zn{margin:0;white-space:pre-wrap;font-size:14.5px;color:var(--muted);padding:8px 10px;border-left:3px solid var(--line)}
+.delrow{border-top:1px solid var(--line);padding-top:14px}
+/* dialogs */
+dialog{width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:14px;padding:0;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(45,30,20,.35)}
+.din{padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.din h2{font:700 24px/1.1 var(--f-display);margin:0;letter-spacing:-.01em}
+.dfoot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 20px;margin-top:16px;border-top:1px solid var(--line);background:var(--paper)}
+.dfoot .left{margin-right:auto}
+details.sec{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+details.sec>summary{font:500 17px var(--f-display)}
+details.sec>summary small{font:400 13px var(--f-body);color:var(--muted);margin-left:6px}
+.secin{display:flex;flex-direction:column;gap:10px;padding-top:10px;font-size:14.5px}
+.secin p{margin:0}
+.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:5px}
+.zon{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zon p{flex:1 1 240px}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.fl small{font-weight:400;color:var(--faint)}
+.tip{font-size:13px;color:var(--muted);margin:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.bib{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.bib li{padding-left:2em;text-indent:-2em;font-size:14.5px;overflow-wrap:anywhere}
 #cptext{min-height:220px;font-size:14px}
-.steps{margin:8px 0 14px;padding-left:1.3em}
-.steps li{margin:5px 0}
-.steps a,.boxin a{color:var(--accent)}
-details.abs summary{cursor:pointer;color:var(--accent);font-weight:500;padding:8px 0 2px;font-size:14.5px}
-details.abs p{margin:6px 0 0;font-size:15px}
-.zon{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.zon p{margin:0;flex:1 1 260px}
-.sync{margin-left:10px;white-space:nowrap}
-.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mute)}
-.sync.ok::before{background:#4fb3a9}.sync.busy::before{background:var(--accent)}.sync.err{color:var(--warn)}.sync.err::before{background:var(--warn)}
-.sync button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
-.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:15px;transition:transform .25s;z-index:20}
+#a-in{min-height:90px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%);display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:8px;font-size:14px;z-index:60;transition:transform .2s}
 .toast.on{transform:translate(-50%,0)}
-.toast button{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px}
-@media(max-width:600px){.body{padding-left:18px}.prow{grid-template-columns:minmax(0,1fr) auto}.prow .nt{grid-column:1/2}}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;padding:4px}
+/* tablet: notes slide in over the list */
+@media (max-width:1180px){
+  .main{grid-template-columns:210px minmax(0,1fr)}
+  .pane{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:40;box-shadow:var(--shadow);transform:translateX(105%);transition:transform .2s}
+  body.detail .pane{transform:none}
+  .phead .back{display:inline-flex}
+  .phead{margin-bottom:0}
+  .pempty{display:none}
+}
+/* phone: one pane at a time */
+@media (max-width:760px){
+  .top{padding:10px 12px}
+  .top h1{font-size:22px}
+  .top .search{order:9;flex-basis:100%;max-width:none}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  #mobside{display:block}
+  .midhead .grow{display:none}
+  .midhead{padding:10px 12px}
+  .midhead h2,.midhead .cnt{display:none}
+  .items thead,.items col.c-auth,.items col.c-year,.items col.c-stat,.items td.c-auth,.items td.c-year,.items td.c-stat{display:none}
+  .items td{height:auto;padding:8px 10px;white-space:normal}
+  .tt .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .pane{width:100%}
+  .prow{grid-template-columns:minmax(0,1fr) auto}.prow .nt{grid-column:1/2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="app">
   <header class="top">
-    <div><h1>Literature drawer</h1><p class="sub"><span id="stats"></span><span id="sync" class="sync"></span></p></div>
-    <button class="btn" id="addb" type="button">+ Add paper</button>
+    <h1>Literature</h1>
+    <div class="search" role="search"><input id="q" type="search" placeholder="Search titles, authors, notes…" aria-label="Search"></div>
+    <span class="sp"></span>
+    <button class="pill" id="sync" type="button"></button>
+    <button class="pill" id="zpill" type="button">Zotero not linked</button>
+    <button class="btn" id="setb" type="button">Settings</button>
+    <button class="btn primary" id="addb" type="button">+ Add paper</button>
   </header>
-  <nav class="tabs" id="tabs" aria-label="Projects"></nav>
-  <div class="bar" role="search">
-    <input id="q" type="search" placeholder="Search titles, authors, notes…" aria-label="Search">
-    <select id="st" aria-label="Show">
-      <option value="all">All papers</option><option value="to-read">To read</option><option value="reading">Reading</option><option value="read">Read</option><option value="cited">Cited</option><option value="star">Starred</option><option value="check">Needs checking</option>
-    </select>
+  <div class="main">
+    <nav class="side" id="side" aria-label="Library"></nav>
+    <main class="mid">
+      <div class="midhead">
+        <select id="mobside" aria-label="Show"></select>
+        <h2 id="vtitle">All papers</h2><span class="cnt" id="vcount"></span>
+        <span class="grow"></span>
+        <button class="btn sm" id="refb" type="button">Reference list</button>
+      </div>
+      <div class="tw" id="tw">
+        <table class="items" aria-label="Papers">
+          <colgroup><col class="c-star"><col class="c-title"><col class="c-auth"><col class="c-year"><col class="c-stat"></colgroup>
+          <thead><tr>
+            <th class="c-star" data-s="star"><button type="button" aria-label="Sort by star">★</button></th>
+            <th data-s="title"><button type="button">Title</button></th>
+            <th class="c-auth" data-s="author"><button type="button">Author</button></th>
+            <th class="c-year" data-s="year"><button type="button">Year</button></th>
+            <th class="c-stat" data-s="status"><button type="button">Status</button></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="listempty" id="lempty" hidden></div>
+      </div>
+    </main>
+    <section class="pane" id="pane" aria-label="Paper details">
+      <div class="pempty" id="pempty">Select a paper to see its citation and your notes.</div>
+      <form id="form" autocomplete="off" hidden>
+        <div class="phead"><button class="btn sm back" id="backb" type="button">← Back</button><span class="saved" id="saved"></span></div>
+        <textarea id="f-title" rows="1" placeholder="Paper title" aria-label="Title"></textarea>
+        <div class="inline">
+          <select id="f-status" aria-label="Status"><option value="to-read">To read</option><option value="reading">Reading</option><option value="read">Read</option><option value="cited">Cited</option></select>
+          <div class="checks"><label><input type="checkbox" id="f-star"> ★ Starred</label></div>
+        </div>
+        <div class="field">
+          <p class="cite" id="f-cite"></p>
+          <div class="acts">
+            <button class="btn sm" type="button" id="f-cpc">Copy citation</button>
+            <button class="btn sm" type="button" id="f-cpi">Copy in-text</button>
+            <a class="btn sm" id="f-open" target="_blank" rel="noopener">Open paper ↗</a>
+            <a class="btn sm" id="f-zot">Show in Zotero</a>
+          </div>
+        </div>
+        <div class="warn" id="f-warn">These citation details haven’t been checked yet. <button class="btn sm" type="button" id="f-fix">Look up correct details</button></div>
+        <div class="field"><span>Main points <small>One per line</small></span><textarea id="f-points" rows="4"></textarea></div>
+        <div class="field"><span>How I’ll use it</span><textarea id="f-use" rows="2"></textarea></div>
+        <div class="field"><span>Notes</span><textarea id="f-notes" rows="3"></textarea></div>
+        <div class="field"><span>Projects</span><div class="checks" id="f-projs"></div></div>
+        <div class="field" id="f-znbox"><span>Notes from Zotero</span><div id="f-zn"></div></div>
+        <details class="more" id="f-absbox"><summary>Abstract</summary><p class="zn" id="f-abs"></p></details>
+        <details class="more" id="f-more">
+          <summary>Citation details</summary>
+          <div class="look" id="f-look">
+            <span class="lab">Fill in automatically</span>
+            <textarea id="lk" placeholder="Paste a DOI, full citation or BibTeX entry"></textarea>
+            <div class="acts"><button class="btn primary sm" id="lookb" type="button">Look up</button><span class="msg" id="msg"></span></div>
+          </div>
+          <div class="g" style="margin-top:12px">
+            <label class="field wide"><span>Authors <small>One per line, like Darvill, B.</small></span><textarea id="f-auth" rows="3"></textarea></label>
+            <label class="field"><span>Year</span><input id="f-year" inputmode="numeric"></label>
+            <label class="field"><span>Journal</span><input id="f-journal"></label>
+            <label class="field"><span>Volume</span><input id="f-vol"></label>
+            <label class="field"><span>Issue</span><input id="f-iss"></label>
+            <label class="field"><span>Pages</span><input id="f-pages"></label>
+            <label class="field"><span>DOI</span><input id="f-doi"></label>
+            <label class="field"><span>Type</span><select id="f-type"><option value="article">Journal article</option><option value="book">Book</option><option value="chapter">Book chapter</option><option value="other">Other</option></select></label>
+            <label class="field"><span>Link</span><input id="f-url" placeholder="https://…"></label>
+            <div class="checks wide"><label><input type="checkbox" id="f-verify"> Citation details still need checking</label></div>
+          </div>
+        </details>
+        <div class="delrow"><button class="btn sm danger" id="f-del" type="button">Delete paper</button></div>
+      </form>
+    </section>
   </div>
-  <main class="list" id="list"></main>
-  <div class="foot">
-    <details class="box" id="gbox">
+</div>
+<dialog id="adlg" aria-labelledby="atitle">
+  <div class="din">
+    <h2 id="atitle">Add a paper</h2>
+    <p class="tip">Paste a DOI, a title, a full citation or a BibTeX entry. The details are filled in for you.</p>
+    <textarea id="a-in" placeholder="10.1111/j.1365-294X.2004.02225.x"></textarea>
+    <span class="msg" id="a-msg"></span>
+  </div>
+  <div class="dfoot"><button class="btn left" id="a-blank" type="button">Type it in myself</button><button class="btn" id="a-cancel" type="button">Cancel</button><button class="btn primary" id="a-go" type="button">Add</button></div>
+</dialog>
+<dialog id="sdlg" aria-labelledby="stitle">
+  <div class="din">
+    <h2 id="stitle">Settings</h2>
+    <div class="inline"><span class="lab">Citation style</span><select id="sy"><option value="apa">APA 7</option><option value="esa">Ecology (ESA)</option></select>
+      <button class="btn" type="button" id="editp2">Edit projects</button></div>
+    <details class="sec" id="gbox">
       <summary>GitHub sync <small id="gnote">Not set up</small></summary>
-      <div class="boxin">
+      <div class="secin">
         <div id="gform">
           <p>Keep your library in a private GitHub repository. It loads on any computer, saves every change automatically, and keeps each version so nothing is lost.</p>
           <ol class="steps">
@@ -158,15 +306,15 @@ details.abs p{margin:6px 0 0;font-size:15px}
         <div id="gon" class="zon" hidden>
           <p id="gstate"></p>
           <button class="btn" id="gsyncb" type="button">Sync now</button>
-          <a class="ghost" id="ghist" href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Version history ↗</a>
-          <button class="ghost" id="goff" type="button">Disconnect</button>
+          <a class="btn" id="ghist" href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Version history ↗</a>
+          <button class="btn" id="goff" type="button">Disconnect</button>
           <span class="msg" id="gmsg2"></span>
         </div>
       </div>
     </details>
-    <details class="box" id="zbox">
+    <details class="sec" id="zbox">
       <summary>Zotero <small id="znote">Not connected</small></summary>
-      <div class="boxin">
+      <div class="secin">
         <div id="zform">
           <p>Two-way sync with your Zotero library. Zotero papers come into the drawer, and papers you add here go into Zotero. Your main points, “How I’ll use it” and notes are kept as one note on each paper in Zotero, and status, stars and projects become tags (like <b>status: read</b> and <b>project: ABS</b>). Edit either side and the other catches up on its own.</p>
           <ol class="steps">
@@ -190,112 +338,70 @@ details.abs p{margin:6px 0 0;font-size:15px}
         <div id="zon" hidden>
           <div class="zon"><p id="zstate"></p>
             <button class="btn" id="zsync" type="button">Sync now</button>
-            <button class="ghost" id="zoff" type="button">Disconnect</button></div>
+            <button class="btn" id="zoff" type="button">Disconnect</button></div>
           <p class="msg" id="zmsg2" style="margin:10px 0 0"></p>
         </div>
         <p class="tip">Deleting a paper on one side never deletes it on the other. Prefer not to connect? In Zotero, right-click a collection → Export Collection… → BibTeX or RIS, then use “Import a backup, .bib or .ris file” below.</p>
       </div>
     </details>
-    <details class="box" id="refbox">
-      <summary>Reference list <small id="refcount"></small></summary>
-      <div class="boxin">
-        <div class="acts">
-          <label>Style <select id="sy"><option value="apa">APA 7</option><option value="esa">Ecology (ESA)</option></select></label>
-          <button class="ghost" id="cpall" type="button">Copy list</button>
-          <button class="ghost" id="dlbib" type="button">Download .bib</button>
-          <button class="ghost" id="dlris" type="button">Download .ris</button>
-          <button class="ghost" id="dlcsv" type="button">Download .csv</button>
-        </div>
-        <ol class="bib" id="bib"></ol>
-        <p class="tip">Shows the papers in your current tab and search. .bib and .ris files open in Zotero, EndNote and Mendeley.</p>
-      </div>
-    </details>
-    <details class="box" id="backbox">
+    <details class="sec" id="backbox">
       <summary>Backup and import <small id="backnote"></small></summary>
-      <div class="boxin">
+      <div class="secin">
         <p>With GitHub sync on, you don’t need this. Without it, your library lives only in this browser, so download a backup now and then.</p>
         <div class="acts">
           <button class="btn" id="dljson" type="button">Download backup</button>
-          <button class="ghost" id="impb" type="button">Import a backup, .bib or .ris file</button>
+          <button class="btn" id="impb" type="button">Import a backup, .bib or .ris file</button>
           <input type="file" id="file" accept=".json,.bib,.ris,.txt" hidden>
         </div>
       </div>
     </details>
   </div>
-</div>
+  <div class="dfoot"><button class="btn primary" id="sclose" type="button">Done</button></div>
+</dialog>
 
-<dialog id="dlg" aria-labelledby="dtitle">
-  <form id="form">
-    <div class="din">
-      <h2 id="dtitle">Add paper</h2>
-      <div class="look">
-        <label for="lk">Find it automatically</label>
-        <p class="hint">Paste a DOI, a full citation or a BibTeX entry, then click Look up.</p>
-        <textarea id="lk" placeholder="10.3390/su14127113"></textarea>
-        <div class="acts"><button class="btn" id="lookb" type="button">Look up</button><span class="msg" id="msg"></span></div>
-      </div>
-      <div class="g">
-        <label class="fl wide">Title<input id="f-title"></label>
-        <label class="fl wide">Authors <small>One per line, like Darvill, B.</small><textarea id="f-auth" rows="3"></textarea></label>
-        <label class="fl">Year<input id="f-year" inputmode="numeric"></label>
-        <label class="fl">Journal<input id="f-journal"></label>
-        <label class="fl">Volume<input id="f-vol"></label>
-        <label class="fl">Issue<input id="f-iss"></label>
-        <label class="fl">Pages<input id="f-pages"></label>
-        <label class="fl">DOI<input id="f-doi"></label>
-        <div class="fl wide">Projects<div class="checks" id="f-projs"></div></div>
-        <label class="fl">Status<select id="f-status"><option value="to-read">To read</option><option value="reading">Reading</option><option value="read">Read</option><option value="cited">Cited</option></select></label>
-        <div class="fl">&nbsp;<div class="checks"><label><input type="checkbox" id="f-star"> Starred</label></div></div>
-        <label class="fl wide">Main points <small>One per line</small><textarea id="f-points" rows="4"></textarea></label>
-        <label class="fl wide">How I’ll use it<textarea id="f-use" rows="2"></textarea></label>
-        <label class="fl wide">Notes<textarea id="f-notes" rows="2"></textarea></label>
-      </div>
-      <details class="more">
-        <summary>More options</summary>
-        <div class="g">
-          <label class="fl">Type<select id="f-type"><option value="article">Journal article</option><option value="book">Book</option><option value="chapter">Book chapter</option><option value="other">Other</option></select></label>
-          <label class="fl">Link<input id="f-url" placeholder="https://…"></label>
-          <div class="fl wide"><div class="checks"><label><input type="checkbox" id="f-verify"> Citation details still need checking</label></div></div>
-        </div>
-      </details>
+<dialog id="rdlg" aria-labelledby="rtitle">
+  <div class="din">
+    <h2 id="rtitle">References <small class="msg" id="refcount"></small></h2>
+    <p class="tip">The papers in your current project tab and search, by first author, in your chosen citation style.</p>
+    <div class="acts">
+      <button class="btn" id="cpall" type="button">Copy list</button>
+      <button class="btn" id="dlbib" type="button">Download .bib</button>
+      <button class="btn" id="dlris" type="button">Download .ris</button>
+      <button class="btn" id="dlcsv" type="button">Download .csv</button>
     </div>
-    <div class="dfoot">
-      <button class="ghost del" id="f-del" type="button">Delete</button>
-      <button class="ghost" id="f-cancel" type="button">Cancel</button>
-      <button class="btn" id="f-save" type="submit">Save</button>
-    </div>
-  </form>
+    <ol class="bib" id="bib"></ol>
+  </div>
+  <div class="dfoot"><button class="btn primary" id="rclose" type="button">Done</button></div>
 </dialog>
 
 <dialog id="pdlg" aria-labelledby="ptitle">
   <div class="din">
     <h2 id="ptitle">Projects</h2>
-    <p class="msg" style="margin:0 0 12px">Rename, describe or remove projects. Removing one doesn’t delete any papers.</p>
+    <p class="tip">Rename, describe or remove projects. Removing one doesn’t delete any papers.</p>
     <div id="prows"></div>
-    <button class="ghost" id="padd" type="button">+ Add project</button>
+    <div><button class="btn" id="padd" type="button">+ Add project</button></div>
   </div>
-  <div class="dfoot"><button class="ghost" id="pcancel" type="button">Cancel</button><button class="btn" id="psave" type="button">Save projects</button></div>
+  <div class="dfoot"><button class="btn" id="pcancel" type="button">Cancel</button><button class="btn primary" id="psave" type="button">Save projects</button></div>
 </dialog>
 
 <dialog id="cdlg" aria-labelledby="ctitle">
   <div class="din"><h2 id="ctitle">Copy this text</h2><textarea id="cptext" readonly></textarea></div>
-  <div class="dfoot"><button class="btn" id="cclose" type="button">Done</button></div>
+  <div class="dfoot"><button class="btn primary" id="cclose" type="button">Done</button></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script id="seed" type="application/json">{"projects":[],"papers":[]}</script>
+
 <script>
 {
 const KEY='literature-drawer-v2';
 const STATUSES=[['to-read','To read'],['reading','Reading'],['read','Read'],['cited','Cited']];
-const PAL=['#e0a43a','#e07a9a','#4fb3a9','#b39ddb','#6fb1e0','#9bbf7a','#ee8e7a','#9aa5b8'];
+const PAL=['#7f9cc6','#8fae86','#e0a35a','#d48a99','#a08cc4','#6fa7a0','#c97f62','#a69a8e'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={projects:[],papers:[],lastBackup:null,style:'apa',deleted:{},projectsUpdated:null};
 const view={tab:'all',status:'all',q:''};
-const open=new Set();
-let editing=null,delArm=false,storeOk=true;
+let storeOk=true;
 
 /* storage */
 function load(){try{const s=localStorage.getItem(KEY);if(s){D=Object.assign(D,JSON.parse(s));return}}catch(e){storeOk=false}
@@ -383,72 +489,118 @@ function visible(){const q=view.q.trim().toLowerCase();
     const s=view.status;if(s==='star'&&!p.star)return false;if(s==='check'&&!p.verify)return false;if(STATUSES.some(x=>x[0]===s)&&(p.status||'to-read')!==s)return false;
     if(q){const h=[p.title,p.journal,(p.authors||[]).join(' '),p.year,(p.points||[]).join(' '),p.use,p.notes,pr.join(' '),p.doi,p.abstract,zNotesList(p).join(' ')].join(' ').toLowerCase();if(!h.includes(q))return false}return true})}
 
-/* rendering */
-function card(p){const isOpen=open.has(p.id);const st=STATUSES.find(s=>s[0]===(p.status||'to-read'))||STATUSES[0];const pts=(p.points||[]).filter(Boolean);
-  const d=cleanDoi(p.doi);const link=d?'https://doi.org/'+encodeURI(d):(/^https?:\/\//.test(p.url||'')?p.url:'');
-  let h='<article class="card'+(isOpen?' open':'')+'" data-id="'+esc(p.id)+'">'+
-    '<button class="star" type="button" data-a="star" aria-label="Star" aria-pressed="'+(!!p.star)+'">★</button>'+
-    '<button class="row" type="button" data-a="toggle" aria-expanded="'+isOpen+'"><span class="cite">'+esc(shortCite(p,' & ',' '))+'</span>'+
-    (p.title?'<span class="ttl">'+esc(p.title)+'</span>':'<span class="ttl miss">Title missing</span>')+
-    '<span class="meta">'+(p.projects||[]).map(n=>'<span class="chip" style="--c:'+colorOf(n)+'">'+esc(n)+'</span>').join('')+
-    '<span class="pill '+st[0]+'">'+st[1]+'</span>'+(p.verify?'<span class="pill chk">Check citation</span>':'')+(pts.length&&!isOpen?'<span class="pill">'+pts.length+' point'+(pts.length===1?'':'s')+'</span>':'')+'</span></button>';
-  if(isOpen){h+='<div class="body"><p class="full">'+citeHtml(p)+'</p>'+
-    (pts.length?'<h4>Main points</h4><ul class="pts">'+pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="notes">No main points yet. Click Edit to add them.</p>')+
-    (p.use?'<h4>How I’ll use it</h4><p>'+esc(p.use)+'</p>':'')+
-    (p.notes?'<h4>Notes</h4><p class="notes">'+esc(p.notes)+'</p>':'')+
-    (zNotesList(p).length?'<h4>Notes from Zotero</h4>'+zNotesList(p).map(n=>'<p class="notes">'+esc(n)+'</p>').join(''):'')+
-    (p.abstract?'<details class="abs"><summary>Abstract</summary><p>'+esc(p.abstract)+'</p></details>':'')+
-    (p.verify?'<div class="warnbox">These citation details haven’t been checked yet.<button class="ghost" type="button" data-a="lookup">Look up correct details</button></div>':'')+
-    '<div class="acts"><button class="ghost" type="button" data-a="cite">Copy citation</button><button class="ghost" type="button" data-a="intext">Copy '+esc(intext(p))+'</button>'+
-    (link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Open paper ↗</a>':'')+
-    (p.zkey&&/^[A-Z0-9]+$/.test(p.zkey)?'<a href="zotero://select/'+esc(p.zlib||'library')+'/items/'+esc(p.zkey)+'">Show in Zotero</a>':'')+
-    '<label>Status <select data-a="status">'+STATUSES.map(s=>'<option value="'+s[0]+'"'+(s[0]===st[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label>'+
-    '<button class="ghost" type="button" data-a="edit">Edit</button></div></div>'}
-  return h+'</article>'}
-function render(){const pr=projects();if(view.tab!=='all'&&!pr.some(p=>p.name===view.tab))view.tab='all';
-  const n=D.papers.length,tr=D.papers.filter(p=>(p.status||'to-read')==='to-read').length;
-  $('#stats').textContent=n?n+' paper'+(n===1?'':'s')+' · '+tr+' to read':'Your papers, notes and citations in one place.';syncLabel();
-  const cnt=k=>k==='all'?n:D.papers.filter(p=>(p.projects||[]).includes(k)).length;
-  $('#tabs').innerHTML='<button class="tab" type="button" data-t="all" aria-pressed="'+(view.tab==='all')+'">All <span class="n">'+n+'</span></button>'+
-    pr.map(p=>'<button class="tab" type="button" data-t="'+esc(p.name)+'" aria-pressed="'+(view.tab===p.name)+'" title="'+esc(p.note)+'"><span class="dot" style="--c:'+p.color+'"></span>'+esc(p.name)+' <span class="n">'+cnt(p.name)+'</span></button>').join('')+
-    '<button class="tab edit" type="button" id="editp">Edit projects</button>';
-  const list=visible().sort((a,b)=>(b.star?1:0)-(a.star?1:0)||String(b.added||'').localeCompare(String(a.added||'')));
-  $('#list').innerHTML=!n?'<div class="empty"><b>No papers yet</b>'+(G?'Click “+ Add paper” and paste a DOI to get started.':'Set up GitHub sync at the bottom of the page to load your library, or click “+ Add paper” to start fresh.')+'</div>':!list.length?'<div class="empty"><b>Nothing here</b>Try another tab or clear the search.</div>':list.map(card).join('');
-  const refs=visible().sort((a,b)=>la(a).localeCompare(la(b))||(a.year||0)-(b.year||0));
-  $('#refcount').textContent=refs.length+' in this view';$('#bib').innerHTML=refs.map(p=>'<li>'+citeHtml(p)+'</li>').join('');
-  $('#backnote').textContent=D.lastBackup?'Last backup '+D.lastBackup:'No backup yet';
-  if($('#q').value!==view.q)$('#q').value=view.q;$('#st').value=view.status;$('#sy').value=D.style||'apa'}
-
-/* edit dialog */
+/* rendering: sidebar, list, notes pane */
+const SNAME={'to-read':'To read',reading:'Reading',read:'Read',cited:'Cited'};
+const SICON={'to-read':'○',reading:'◐',read:'●',cited:'✓'};
+view.sort={k:'author',d:1};
+let sel=null,blankId=null,snap=null,cT=null,delArm=false,savedT=null;
+const find=id=>D.papers.find(x=>x.id===id);
+const sideKey=()=>view.tab!=='all'?'p:'+view.tab:view.status!=='all'?'s:'+view.status:'all';
+function sideTitle(k){if(k==='all')return'All papers';if(k.startsWith('p:'))return k.slice(2);const s=k.slice(2);return s==='star'?'Starred':s==='check'?'Needs checking':SNAME[s]||'Papers'}
+function setSide(k){applyEdits();if(k==='all'){view.tab='all';view.status='all'}else if(k.startsWith('p:')){view.tab=k.slice(2);view.status='all'}else{view.tab='all';view.status=k.slice(2)}render();$('#tw').scrollTop=0}
+function authorShort(p){const {list,etal}=names(p);if(!list.length)return'';if(list.length===1&&!etal)return list[0].last;if(list.length===2&&!etal)return list[0].last+' & '+list[1].last;return list[0].last+' et al.'}
+const SORT={title:p=>String(p.title||'').toLowerCase().replace(/^(the|a|an)\s+/,''),author:la,year:p=>p.year||0,status:p=>STATUSES.findIndex(s=>s[0]===(p.status||'to-read')),star:p=>p.star?0:1};
+function sorted(a){const f=SORT[view.sort.k]||la,d=view.sort.d;
+  return a.slice().sort((x,y)=>{const A=f(x),B=f(y);let c=typeof A==='number'?A-B:A.localeCompare(B);if(!c)c=la(x).localeCompare(la(y))||(x.year||0)-(y.year||0)||String(x.title||'').localeCompare(String(y.title||''));return c*d})}
+function renderSide(){const n=D.papers.length,pr=projects(),k=sideKey();const cnt=f=>D.papers.filter(f).length;
+  const item=(key,ic,name,c)=>'<button class="si" type="button" data-k="'+esc(key)+'" aria-current="'+(k===key)+'">'+ic+'<span class="nm">'+esc(name)+'</span><span class="n">'+c+'</span></button>';
+  $('#side').innerHTML='<h4>Library</h4>'+item('all','<span class="ic">▤</span>','All papers',n)+
+    item('s:star','<span class="ic" style="color:var(--star)">★</span>','Starred',cnt(p=>p.star))+
+    item('s:check','<span class="ic" style="color:var(--flag);font-weight:700">!</span>','Needs checking',cnt(p=>p.verify))+
+    '<h4>Reading list</h4>'+STATUSES.map(([s,l])=>item('s:'+s,s==='cited'?'<span class="ic">✓</span>':'<span class="ring '+s+'"></span>',l,cnt(p=>(p.status||'to-read')===s))).join('')+
+    '<h4>Projects <button type="button" id="editp">Edit</button></h4>'+pr.map(p=>item('p:'+p.name,'<span class="dot" style="--c:'+p.color+'"></span>',p.name,cnt(x=>(x.projects||[]).includes(p.name)))).join('')+
+    '<button class="si addp" type="button" id="newp"><span class="ic">+</span><span class="nm">New project</span></button>';
+  const opts=[['all','All papers ('+n+')'],['s:star','★ Starred'],['s:check','Needs checking'],...STATUSES.map(([s,l])=>['s:'+s,l]),...pr.map(p=>['p:'+p.name,'Project: '+p.name])];
+  $('#mobside').innerHTML=opts.map(([v,l])=>'<option value="'+esc(v)+'"'+(v===k?' selected':'')+'>'+esc(l)+'</option>').join('');
+  $('#vtitle').textContent=sideTitle(k);const pn=k.startsWith('p:')?(pr.find(p=>p.name===view.tab)||{}).note:'';$('#vtitle').title=pn||''}
+function rowHtml(p){const st=p.status||'to-read',au=authorShort(p);
+  const dots=(p.projects||[]).length?'<span class="dots">'+p.projects.map(n=>'<span style="--c:'+colorOf(n)+'" title="'+esc(n)+'"></span>').join('')+'</span>':'';
+  return '<tr data-id="'+esc(p.id)+'" draggable="true" aria-selected="'+(p.id===sel)+'">'+
+    '<td class="c-star"><button class="stb'+(p.star?' on':'')+'" type="button" data-a="star" aria-label="'+(p.star?'Unstar':'Star')+'">'+(p.star?'★':'☆')+'</button></td>'+
+    '<td title="'+esc(p.title||'')+'"><div class="tt"><span class="t">'+esc(p.title||'Untitled')+'</span>'+dots+(p.verify?'<span class="chk" title="Citation details not checked yet">check</span>':'')+'</div>'+
+    '<div class="sub">'+esc([au,p.year].filter(Boolean).join(' ')+(au||p.year?' · ':'')+SNAME[st])+'</div></td>'+
+    '<td class="c-auth">'+esc(au)+'</td><td class="c-year">'+esc(p.year||'')+'</td><td class="c-stat"><span class="stc '+st+'">'+SNAME[st]+'</span></td></tr>'}
+function renderList(){const vis=sorted(visible());
+  $('#vcount').textContent=vis.length+' paper'+(vis.length===1?'':'s');
+  $('#rows').innerHTML=vis.map(rowHtml).join('');
+  document.querySelectorAll('.items th').forEach(th=>th.setAttribute('aria-sort',th.dataset.s===view.sort.k?(view.sort.d>0?'ascending':'descending'):'none'));
+  const e=$('#lempty');e.hidden=!!vis.length;
+  if(!vis.length)e.innerHTML=!D.papers.length?'<b>No papers yet</b>'+(G?'Click “+ Add paper” to add one.':'Click “+ Add paper”, or open Settings to load your library from GitHub or Zotero.'):
+    view.q?'<b>Nothing matches “'+esc(view.q)+'”</b>Try a different search, or look in All papers.':'<b>Nothing here yet</b>'+(view.tab!=='all'?'Open a paper and tick this project, or drag papers onto it in the sidebar.':'')}
 const val=id=>$('#'+id).value.trim();const setv=(id,v)=>{$('#'+id).value=v??''};const msg=t=>{$('#msg').textContent=t};
-function projChecks(sel){$('#f-projs').innerHTML=projects().map(p=>'<label><input type="checkbox" value="'+esc(p.name)+'"'+(sel.includes(p.name)?' checked':'')+'> '+esc(p.name)+'</label>').join('')||'<span class="msg">No projects yet. Use “Edit projects” to add some.</span>'}
+function projChecks(selp){$('#f-projs').innerHTML=projects().map(p=>'<label><input type="checkbox" value="'+esc(p.name)+'"'+(selp.includes(p.name)?' checked':'')+'><span class="dot" style="width:9px;height:9px;border-radius:50%;background:'+p.color+'"></span>'+esc(p.name)+'</label>').join('')||'<span class="msg">No projects yet. Click “New project” in the sidebar.</span>'}
 function fillCitation(v){if(!v)return;if(Array.isArray(v.authors)&&v.authors.length)setv('f-auth',v.authors.join('\n'));
   [['f-title','title'],['f-journal','journal'],['f-year','year'],['f-vol','volume'],['f-iss','issue'],['f-pages','pages'],['f-doi','doi']].forEach(([id,k])=>{if(v[k]!==undefined&&v[k]!==null&&String(v[k]).trim())setv(id,String(v[k]).trim())});
-  if(v.url)setv('f-url',v.url);if(['article','book','chapter','other'].includes(v.type))$('#f-type').value=v.type;
-  if(Array.isArray(v.points)&&v.points.length&&!val('f-points'))setv('f-points',v.points.join('\n'))}
-function openEdit(p,lookup){editing=p?p.id:null;delArm=false;$('#f-del').textContent='Delete';$('#f-del').hidden=!p;
-  const d=p||{status:'to-read',type:'article',projects:view.tab!=='all'?[view.tab]:[]};$('#dtitle').textContent=p?'Edit paper':'Add paper';msg('');
-  setv('lk','');setv('f-auth',(d.authors||[]).join('\n'));setv('f-title',d.title);setv('f-journal',d.journal);setv('f-year',d.year);setv('f-vol',d.volume);setv('f-iss',d.issue);setv('f-pages',d.pages);setv('f-doi',d.doi);setv('f-url',d.url);
-  $('#f-type').value=d.type||'article';$('#f-status').value=d.status||'to-read';$('#f-star').checked=!!d.star;$('#f-verify').checked=!!d.verify;
-  setv('f-points',(d.points||[]).join('\n'));setv('f-use',d.use);setv('f-notes',d.notes);projChecks(d.projects||[]);$('.more').open=!!d.verify;
-  openDlg($('#dlg'));
-  if(lookup&&p){setv('lk',cleanDoi(p.doi)||[(names(p).list[0]||{}).last,p.year,p.title,p.journal].filter(Boolean).join(' '));doLookup()}else (p?$('#f-title'):$('#lk')).focus()}
+  if(v.url)setv('f-url',v.url);if(['article','book','chapter','other'].includes(v.type))$('#f-type').value=v.type}
+function gather(){const lines=id=>$('#'+id).value.split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);const y=parseInt(val('f-year'),10);
+  return{authors:lines('f-auth'),year:Number.isFinite(y)?y:null,title:val('f-title').replace(/\s+/g,' '),journal:val('f-journal'),volume:val('f-vol'),issue:val('f-iss'),pages:pg(val('f-pages')),doi:cleanDoi(val('f-doi')),url:val('f-url'),type:$('#f-type').value,status:$('#f-status').value,star:$('#f-star').checked,verify:$('#f-verify').checked,projects:[...document.querySelectorAll('#f-projs input:checked')].map(i=>i.value),points:lines('f-points'),use:val('f-use'),notes:$('#f-notes').value.trim()}}
+function grow(e){e.style.height='auto';e.style.height=(e.scrollHeight+2)+'px'}
+function fitTitle(){grow($('#f-title'));['f-points','f-use','f-notes'].forEach(id=>grow($('#'+id)))}
+function refreshCite(){const p=find(sel);if(!p)return;$('#f-cite').innerHTML=citeHtml(p);$('#f-cpi').textContent='Copy '+intext(p);
+  const d=cleanDoi(p.doi);const link=d?'https://doi.org/'+encodeURI(d):(/^https?:\/\//.test(p.url||'')?p.url:'');$('#f-open').hidden=!link;if(link)$('#f-open').href=link;
+  const z=p.zkey&&/^[A-Z0-9]+$/.test(p.zkey);$('#f-zot').hidden=!z;if(z)$('#f-zot').href='zotero://select/'+(p.zlib||'library')+'/items/'+p.zkey;
+  $('#f-warn').hidden=!p.verify}
+function renderPane(){const p=find(sel);clearTimeout(cT);cT=null;
+  if(!p){sel=null;$('#form').hidden=true;$('#pempty').hidden=false;document.body.classList.remove('detail');snap=null;return}
+  $('#form').hidden=false;$('#pempty').hidden=true;delArm=false;$('#f-del').textContent='Delete paper';msg('');setv('lk','');$('#saved').textContent='';
+  setv('f-auth',(p.authors||[]).join('\n'));setv('f-title',p.title);setv('f-journal',p.journal);setv('f-year',p.year);setv('f-vol',p.volume);setv('f-iss',p.issue);setv('f-pages',p.pages);setv('f-doi',p.doi);setv('f-url',p.url);
+  $('#f-type').value=p.type||'article';$('#f-status').value=p.status||'to-read';$('#f-star').checked=!!p.star;$('#f-verify').checked=!!p.verify;
+  setv('f-points',(p.points||[]).join('\n'));setv('f-use',p.use);setv('f-notes',p.notes);projChecks(p.projects||[]);
+  const zn=zNotesList(p);$('#f-znbox').hidden=!zn.length;$('#f-zn').innerHTML=zn.map(x=>'<p class="zn">'+esc(x)+'</p>').join('');
+  $('#f-absbox').hidden=!p.abstract;$('#f-abs').textContent=p.abstract||'';
+  refreshCite();fitTitle();snap=gather()}
+/* write only the fields the person changed since the pane was filled, so a sync that lands mid-edit isn't overwritten */
+function applyEdits(){clearTimeout(cT);cT=null;const p=find(sel);if(!p||!snap||$('#form').hidden)return false;const d=gather();const ch={};
+  for(const k in d)if(JSON.stringify(d[k])!==JSON.stringify(snap[k]))ch[k]=d[k];snap=d;
+  if(!Object.keys(ch).length)return false;Object.assign(p,ch,{updated:nowIso()});if(p.id===blankId&&(p.title||realAuthors(p).length))blankId=null;save();return true}
+function commit(){if(!applyEdits())return;renderSide();renderList();refreshCite();$('#saved').textContent='Saved';clearTimeout(savedT);savedT=setTimeout(()=>{$('#saved').textContent=''},1800)}
+function textFocused(){const a=document.activeElement;return !!(a&&$('#form').contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox')}
+function render(){applyEdits();const pr=projects();if(view.tab!=='all'&&!pr.some(p=>p.name===view.tab))view.tab='all';
+  syncLabel();zPill();renderSide();renderList();
+  if(sel&&!find(sel)){sel=null;renderPane()}else if(!textFocused())renderPane();else refreshCite();
+  const rf=refs();$('#refcount').textContent=rf.length+' in this view';$('#bib').innerHTML=rf.map(p=>'<li>'+citeHtml(p)+'</li>').join('');
+  $('#backnote').textContent=D.lastBackup?'Last backup '+D.lastBackup:'No backup yet';
+  if($('#q').value!==view.q)$('#q').value=view.q;$('#sy').value=D.style||'apa'}
+function zPill(){const b=$('#zpill');if(!b)return;const on=!!(Z&&Z.key);b.className='pill'+(on?' ok':'');b.textContent=on?(Z.write?'Zotero · two-way':'Zotero · one-way'):'Zotero not linked'}
+function dropBlank(except){if(!blankId||blankId===except)return;const p=find(blankId);const id=blankId;blankId=null;
+  if(p&&!p.title&&!realAuthors(p).length&&!p.doi){D.papers.splice(D.papers.indexOf(p),1);D.deleted=D.deleted||{};D.deleted[id]=nowIso();save()}}
+function select(id,show){applyEdits();dropBlank(id);sel=id;
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.setAttribute('aria-selected',String(tr.dataset.id===id)));
+  if(!find(id))render();renderPane();if(id&&show!==false)document.body.classList.add('detail');
+  const tr=id&&document.querySelector('#rows tr[data-id="'+CSS.escape(id)+'"]');if(tr)tr.scrollIntoView({block:'nearest'})}
+function closePane(){commit();document.body.classList.remove('detail')}
 async function doLookup(){const t=val('lk');if(!t){msg('Paste a DOI, citation or BibTeX entry first.');return}
-  if(/@\w+\s*[{(]/.test(t)){const r=parseBib(t);if(r.length){fillCitation(r[0]);msg('Filled in from BibTeX. Check the fields, then save.')}else msg('Couldn’t read that BibTeX entry.');return}
-  if(/^TY  - /m.test(t)){const r=parseRis(t);if(r.length){fillCitation(r[0]);msg('Filled in from RIS. Check the fields, then save.')}else msg('Couldn’t read that RIS entry.');return}
+  if(/@\w+\s*[{(]/.test(t)||/^TY  - /m.test(t)){const r=/^TY  - /m.test(t)?parseRis(t):parseBib(t);if(r.length){fillCitation(r[0]);$('#f-verify').checked=false;commit();msg('Filled in from that entry.')}else msg('Couldn’t read that entry.');return}
   const b=$('#lookb');b.disabled=true;msg('Looking it up…');
-  try{const r=await crossref(t);if(!r){msg('No match found. You can fill in the fields by hand.');return}fillCitation(r);$('#f-verify').checked=false;msg('Found “'+r.title+'”. Make sure it’s the right paper, then save.')}
+  try{const r=await crossref(t);if(!r){msg('No match found. You can fill in the fields by hand.');return}fillCitation(r);$('#f-verify').checked=false;fitTitle();commit();msg('Filled in from “'+r.title+'”. If that’s the wrong paper, correct the fields below.')}
   catch(e){msg('Couldn’t reach the lookup service. Check your internet connection, or fill in the fields by hand.')}
   finally{b.disabled=false}}
-function gather(){const lines=id=>$('#'+id).value.split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);const y=parseInt(val('f-year'),10);
-  return{authors:lines('f-auth'),year:Number.isFinite(y)?y:null,title:val('f-title'),journal:val('f-journal'),volume:val('f-vol'),issue:val('f-iss'),pages:pg(val('f-pages')),doi:cleanDoi(val('f-doi')),url:val('f-url'),type:$('#f-type').value,status:$('#f-status').value,star:$('#f-star').checked,verify:$('#f-verify').checked,projects:[...document.querySelectorAll('#f-projs input:checked')].map(i=>i.value),points:lines('f-points'),use:val('f-use'),notes:$('#f-notes').value.trim()}}
-function saveEdit(){const data=gather();if(!data.title&&!data.authors.length){msg('Add at least a title or an author before saving.');return}
-  const now=new Date().toISOString();
-  if(editing){const i=D.papers.findIndex(p=>p.id===editing);if(i>=0)D.papers[i]=Object.assign({},D.papers[i],data,{updated:now})}
-  else{const id=uid();D.papers.unshift(Object.assign({id,added:now,updated:now},data));open.add(id)}
-  save();closeDlg($('#dlg'));render();toast(editing?'Saved':'Added to your drawer')}
-function removePaper(id){const i=D.papers.findIndex(p=>p.id===id);if(i<0)return;const [p]=D.papers.splice(i,1);D.deleted=D.deleted||{};D.deleted[id]=nowIso();save();render();
-  toast('Deleted '+shortCite(p,' & ',' '),'Undo',()=>{delete D.deleted[id];p.updated=nowIso();D.papers.splice(Math.min(i,D.papers.length),0,p);save();render()})}
+function removePaper(id){const i=D.papers.findIndex(p=>p.id===id);if(i<0)return;const [p]=D.papers.splice(i,1);D.deleted=D.deleted||{};D.deleted[id]=nowIso();if(sel===id){sel=null;snap=null}save();render();
+  toast('Deleted '+shortCite(p,' & ',' '),'Undo',()=>{delete D.deleted[id];p.updated=nowIso();D.papers.splice(Math.min(i,D.papers.length),0,p);save();sel=p.id;render()})}
+/* adding */
+function newPaper(over){const now=nowIso();const s=view.status;
+  return Object.assign({id:uid(),added:now,updated:now,authors:[],year:null,title:'',journal:'',volume:'',issue:'',pages:'',doi:'',url:'',type:'article',status:SNAME[s]?s:'to-read',star:s==='star',verify:false,projects:view.tab!=='all'?[view.tab]:[],points:[],use:'',notes:''},over||{})}
+function fromParsed(it){return{authors:Array.isArray(it.authors)?it.authors.map(String):[],year:parseInt(it.year,10)||null,title:String(it.title||''),journal:String(it.journal||''),volume:String(it.volume||''),issue:String(it.issue||''),pages:pg(it.pages),doi:cleanDoi(it.doi),url:String(it.url||''),type:['article','book','chapter','other'].includes(it.type)?it.type:'article'}}
+const words=s=>new Set(String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2));
+function titleMatch(q,t){const A=words(q),B=words(t);if(!B.size)return false;let n=0;for(const w of B)if(A.has(w))n++;return n/B.size>=0.7}
+function addPapers(ps,note){applyEdits();for(const p of ps.slice().reverse())D.papers.unshift(p);save();closeDlg($('#adlg'));
+  if(!visible().some(x=>x.id===ps[0].id))view.q='';if(!visible().some(x=>x.id===ps[0].id)){view.tab='all';view.status='all'}
+  sel=null;render();select(ps[0].id);if(note)toast(note)}
+async function addFromText(){const t=$('#a-in').value.trim();const m=s=>{$('#a-msg').textContent=s};
+  if(!t){m('Paste something first, or click “Type it in myself”.');return}
+  if(/@\w+\s*[{(]/.test(t)||/^TY  - /m.test(t)){const r=/^TY  - /m.test(t)?parseRis(t):parseBib(t);if(!r.length){m('Couldn’t read that entry.');return}
+    addPapers(r.map(x=>newPaper(fromParsed(x))),r.length>1?'Added '+r.length+' papers':'Added');return}
+  const isDoi=/10\.\d{4,9}\/\S+/.test(t);const b=$('#a-go');b.disabled=true;m('Looking it up…');
+  try{const r=await crossref(t);
+    if(r&&(isDoi||titleMatch(t,r.title)))addPapers([newPaper(r)],'Added “'+(r.title||'paper')+'”');
+    else if(isDoi)m('No paper found for that DOI. Check it, or click “Type it in myself”.');
+    else if(t.length>160)m('No match found. Click “Type it in myself” to enter the details.');
+    else addPapers([newPaper({title:t.replace(/\s+/g,' '),verify:true})],'No exact match, so it was added as typed. Check the details on the right.')}
+  catch(e){if(isDoi||t.length>160)m('Couldn’t reach the lookup service. Check your internet connection, or click “Type it in myself”.');else addPapers([newPaper({title:t.replace(/\s+/g,' '),verify:true})],'Couldn’t reach the lookup service, so it was added as typed.')}
+  finally{b.disabled=false}}
+function addBlank(){const p=newPaper();closeDlg($('#adlg'));applyEdits();D.papers.unshift(p);blankId=p.id;
+  if(!visible().some(x=>x.id===p.id)){view.q='';if(!visible().some(x=>x.id===p.id)){view.tab='all';view.status='all'}}
+  sel=null;render();select(p.id);$('#f-more').open=true;$('#f-title').focus()}
 
 /* projects dialog */
 let prow=[];
@@ -583,7 +735,7 @@ async function zSync(quiet){if(!Z||!Z.key)return;if(zBusy){zAgain=true;return}zB
   catch(e){zApplying=false;saveZ();localSave();m(e.status===403?'Zotero refused the request. Check the user ID and API key, and that the key can access this library.':e.status===404?'Zotero couldn’t find that library. Check the user or group ID.':e.status===429?'Zotero asked us to slow down. It will try again later.':e.status===412?'Something changed in Zotero during the sync. It will try again shortly.':'Couldn’t reach Zotero. Check your internet connection.');if(e.status===412)zSchedule()}
   finally{zBusy=false;$('#zgo').disabled=$('#zsync').disabled=false;zRender();if(zAgain){zAgain=false;zSchedule()}}
   return ok}
-function zRender(){const on=!!(Z&&Z.key);$('#zform').hidden=on;$('#zon').hidden=!on;
+function zRender(){zPill();const on=!!(Z&&Z.key);$('#zform').hidden=on;$('#zon').hidden=!on;
   $('#znote').textContent=on?(Z.write?'Two-way':'One-way')+(Z.last?' · synced '+Z.last:''):'Not connected';
   if(on){const wait=D.papers.filter(p=>!p.zkey&&p.verify&&!p.zunlinked).length;
     $('#zstate').textContent=(Z.lib==='group'?'Group library '+Z.gid:'Your library (user '+Z.uid+')')+'. '+(Z.write?'Changes go both ways automatically.':'Your key is read-only, so changes only come from Zotero into the drawer. To send changes back, edit the key at zotero.org/settings/keys, tick “Allow write access”, then click Sync now.')+(Z.notesOk===false?' Your key can’t read notes; tick “Allow notes access” on the key to sync main points.':'')+(Z.write&&Z.addNew!==false&&wait?' '+wait+' paper'+(wait===1?'':'s')+' will be added to Zotero once you check '+(wait===1?'its citation':'their citations')+'.':'')+(Z.remember?'':' These details are forgotten when you close this page.')}}
@@ -625,9 +777,9 @@ function merge(R){if(!R||typeof R!=='object')return false;let localNewer=false;c
   return localNewer}
 function errText(e){if(e&&e.status===401)return'Your GitHub key has expired or was revoked. Disconnect and connect with a new key.';if(e&&e.status===403)return'GitHub refused. Check that the key has Contents: Read and write for this repository.';if(e&&e.status===404)return'GitHub can’t find that repository. Check the username, repository name, and that the key includes this repository.';if(e&&e.bad)return'The library file in GitHub isn’t valid JSON. Fix or replace it in the repository.';if(e instanceof TypeError)return'offline';return'Something went wrong talking to GitHub. Try “Sync now”.'}
 function setStatus(k,t){gStatus={k,t};syncLabel();gRender()}
-function syncLabel(){const s=$('#sync');if(!s)return;s.className='sync';s.textContent='';
-  if(!G){s.append('Saved in this browser only · ');const b=document.createElement('button');b.type='button';b.textContent='set up GitHub sync';b.onclick=()=>{$('#gbox').open=true;$('#gbox').scrollIntoView({behavior:'smooth'})};s.append(b);return}
-  const k=gStatus.k;s.classList.add(k==='ok'?'ok':k==='busy'?'busy':k==='err'||k==='off'?'err':'busy');s.append(k==='ok'?'Synced to GitHub':k==='busy'?(gStatus.t||'Saving…'):k==='off'?'Offline · will sync when you’re back':k==='err'?'Not synced · see GitHub sync below':'Connecting…')}
+function syncLabel(){const s=$('#sync');if(!s)return;s.textContent='';
+  if(!G){s.className='pill';s.textContent='Saved in this browser only';s.title='Open Settings to set up GitHub sync';return}
+  const k=gStatus.k;s.className='pill '+(k==='ok'?'ok':k==='err'||k==='off'?'err':'busy');s.title=gStatus.t||'';s.textContent=k==='ok'?'Synced to GitHub':k==='busy'?(gStatus.t||'Saving…'):k==='off'?'Offline · will sync later':k==='err'?'GitHub not synced':'Connecting…'}
 function gSchedule(){if(!G)return;gDirty=true;clearTimeout(gTimer);setStatus('busy','Saving…');gTimer=setTimeout(gFlush,1200)}
 async function gFlush(){if(!G)return;if(gBusy){clearTimeout(gTimer);gTimer=setTimeout(gFlush,800);return}gBusy=true;
   try{try{await gPut()}catch(e){if(!e.conflict)throw e;const R=await gGet();gsha=R?R.sha:null;if(R)merge(R.data);localSave();render();await gPut()}gDirty=false;setStatus('ok')}
@@ -654,24 +806,52 @@ window.addEventListener('online',()=>{if(G){gDirty?gFlush():gPull()}});
 window.addEventListener('beforeunload',e=>{if(G&&gDirty){e.preventDefault();e.returnValue=''}});
 
 /* events */
-$('#tabs').addEventListener('click',e=>{if(e.target.closest('#editp')){openProjects();return}const b=e.target.closest('[data-t]');if(!b)return;view.tab=b.dataset.t;render()});
-$('#q').addEventListener('input',e=>{view.q=e.target.value;render();$('#q').focus()});
-$('#st').onchange=e=>{view.status=e.target.value;render()};
+$('#side').addEventListener('click',e=>{if(e.target.closest('#editp')){openProjects();return}if(e.target.closest('#newp')){openProjects();$('#padd').click();return}const b=e.target.closest('[data-k]');if(b)setSide(b.dataset.k)});
+$('#mobside').onchange=e=>setSide(e.target.value);
+$('#q').addEventListener('input',e=>{view.q=e.target.value;render()});
 $('#sy').onchange=e=>{D.style=e.target.value;save();render()};
-$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;const id=b.closest('.card').dataset.id;const p=D.papers.find(x=>x.id===id);if(!p)return;const a=b.dataset.a;
-  if(a==='toggle'){open.has(id)?open.delete(id):open.add(id);render()}
-  else if(a==='star'){p.star=!p.star;p.updated=nowIso();save();render()}
-  else if(a==='cite')copy(citeText(p),'Citation copied');
-  else if(a==='intext')copy(intext(p),'In-text citation copied');
-  else if(a==='edit')openEdit(p);
-  else if(a==='lookup')openEdit(p,true)});
-$('#list').addEventListener('change',e=>{if(e.target.dataset.a!=='status')return;const id=e.target.closest('.card').dataset.id;const p=D.papers.find(x=>x.id===id);if(!p)return;p.status=e.target.value;p.updated=new Date().toISOString();save();render();toast('Marked as '+e.target.selectedOptions[0].textContent.toLowerCase())});
-$('#addb').onclick=()=>openEdit(null);
+document.querySelector('.items thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.s;
+  view.sort=view.sort.k===k?{k,d:-view.sort.d}:{k,d:k==='year'?-1:1};renderList()});
+const rows=$('#rows');
+rows.addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const p=find(tr.dataset.id);if(!p)return;
+  if(e.target.closest('[data-a=star]')){applyEdits();p.star=!p.star;p.updated=nowIso();save();render();return}
+  select(p.id)});
+let dragId=null;
+rows.addEventListener('dragstart',e=>{const tr=e.target.closest&&e.target.closest('tr');if(!tr)return;dragId=tr.dataset.id;tr.classList.add('dragging');try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='copy'}catch(_){}});
+rows.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging,.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+const side=$('#side');
+const dropKey=e=>{const b=e.target.closest&&e.target.closest('.si[data-k]');return b&&/^(p:|s:(?!check))/.test(b.dataset.k)?b:null};
+side.addEventListener('dragover',e=>{const b=dropKey(e);if(!b||!dragId)return;e.preventDefault();document.querySelectorAll('.si.drop').forEach(x=>x!==b&&x.classList.remove('drop'));b.classList.add('drop')});
+side.addEventListener('dragleave',e=>{const b=dropKey(e);if(b&&!b.contains(e.relatedTarget))b.classList.remove('drop')});
+side.addEventListener('drop',e=>{const b=dropKey(e);if(!b||!dragId)return;e.preventDefault();applyEdits();const p=find(dragId);dragId=null;const k=b.dataset.k;if(!p)return;
+  if(k.startsWith('p:')){const n=k.slice(2);if((p.projects||[]).includes(n)){toast('Already in '+n);render();return}p.projects=[...(p.projects||[]),n];toast('Added to '+n)}
+  else if(k==='s:star'){p.star=true;toast('Starred')}
+  else{p.status=k.slice(2);toast('Marked '+SNAME[p.status].toLowerCase())}
+  p.updated=nowIso();save();render()});
+const form=$('#form');
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(e.target.id==='lk')return;if(/^f-(title|points|use|notes)$/.test(e.target.id))grow(e.target);clearTimeout(cT);cT=setTimeout(commit,600)});
+form.addEventListener('change',e=>{if(e.target.id==='lk')return;commit()});
+$('#f-title').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#backb').onclick=closePane;
 $('#lookb').onclick=doLookup;
 $('#lk').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doLookup()}});
-$('#form').addEventListener('submit',e=>{e.preventDefault();saveEdit()});
-$('#f-cancel').onclick=()=>closeDlg($('#dlg'));
-$('#f-del').onclick=()=>{if(!delArm){delArm=true;$('#f-del').textContent='Click again to delete';return}closeDlg($('#dlg'));removePaper(editing)};
+$('#f-fix').onclick=()=>{const p=find(sel);if(!p)return;$('#f-more').open=true;setv('lk',cleanDoi(p.doi)||[(names(p).list[0]||{}).last,p.year,p.title,p.journal].filter(Boolean).join(' '));$('#lk').scrollIntoView({block:'center'});doLookup()};
+$('#f-cpc').onclick=()=>{commit();const p=find(sel);if(p)copy(citeText(p),'Citation copied')};
+$('#f-cpi').onclick=()=>{commit();const p=find(sel);if(p)copy(intext(p),'In-text citation copied')};
+$('#f-del').onclick=()=>{if(!delArm){delArm=true;$('#f-del').textContent='Click again to delete';return}const id=sel;document.body.classList.remove('detail');removePaper(id)};
+$('#addb').onclick=()=>{setv('a-in','');$('#a-msg').textContent='';openDlg($('#adlg'));$('#a-in').focus()};
+$('#a-go').onclick=addFromText;
+$('#a-cancel').onclick=()=>closeDlg($('#adlg'));
+$('#a-blank').onclick=addBlank;
+$('#a-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/@\w+\s*[{(]|^TY  - /m.test(e.target.value)){e.preventDefault();addFromText()}});
+$('#sync').onclick=()=>{openDlg($('#sdlg'));$('#gbox').open=true};
+$('#setb').onclick=()=>openDlg($('#sdlg'));
+$('#zpill').onclick=()=>{openDlg($('#sdlg'));$('#zbox').open=true};
+$('#refb').onclick=()=>{applyEdits();render();openDlg($('#rdlg'))};
+$('#sclose').onclick=()=>closeDlg($('#sdlg'));
+$('#rclose').onclick=()=>closeDlg($('#rdlg'));
+$('#editp2').onclick=()=>{closeDlg($('#sdlg'));openProjects()};
 $('#cclose').onclick=()=>closeDlg($('#cdlg'));
 $('#cpall').onclick=()=>{const a=refs();if(a.length)copy(a.map(citeText).join('\n\n'),'Reference list copied')};
 $('#dlbib').onclick=()=>{const a=refs();if(a.length)download('references-'+stamp()+'.bib',a.map(bibtex).join('\n\n'))};
@@ -680,10 +860,16 @@ $('#dlcsv').onclick=()=>{const a=refs();if(a.length)download('literature-'+stamp
 $('#dljson').onclick=()=>{if(download('literature-backup-'+stamp()+'.json',JSON.stringify(payload(),null,1),'application/json')){D.lastBackup=new Date().toLocaleDateString();localSave();render();toast('Backup downloaded')}};
 $('#impb').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const inField=e.target.closest&&e.target.closest('input,textarea,select');
+  if(e.key==='/'&&!inField){e.preventDefault();$('#q').focus();return}
+  if(e.key==='Escape'&&document.body.classList.contains('detail')){closePane();return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!inField){const ids=[...document.querySelectorAll('#rows tr')].map(t=>t.dataset.id);if(!ids.length)return;e.preventDefault();
+    const i=ids.indexOf(sel);const j=i<0?0:Math.max(0,Math.min(ids.length-1,i+(e.key==='ArrowDown'?1:-1)));select(ids[j],document.body.classList.contains('detail'))}});
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+window.addEventListener('beforeunload',()=>applyEdits());
 
 load();render();zRender();gRender();
-if(G)gPull();else $('#gbox').open=!D.papers.length;
+if(G)gPull();else if(!D.papers.length){openDlg($('#sdlg'));$('#gbox').open=true}
 if(Z&&Z.key&&navigator.onLine!==false)zSync(true);
 }
 </script>
