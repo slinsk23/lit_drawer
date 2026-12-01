@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literature drawer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday research tool: calm, friendly, uncluttered
+   IDEA a reprint drawer: one tidy card per paper, opened when you need it
+   PICTURE the card list itself, filtered by project tabs
+   COLOUR charcoal ground #16181d, warm white text, amber #e0a43a for actions, soft project hues
+   TYPE Fraunces for titles, Source Sans 3 for everything else
+   LAYOUT title and Add button; project tabs; search; cards; reference list and backup at the bottom. One column, max 900px */
+:root{color-scheme:dark;--bg:#16181d;--card:#1c1f25;--ink:#ece8e1;--mute:#a29e96;--rule:#2a2d35;--rule2:#3d414b;--panel:#20232a;--accent:#e0a43a;--onacc:#16181d;--warn:#ee8e7a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.page{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding:28px 0 16px}
+h1{font:600 clamp(34px,5vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0}
+.sub{margin:6px 0 0;color:var(--mute)}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);font-weight:600;cursor:pointer;font-size:16px}
+.ghost{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-size:15px}
+.ghost:hover{border-color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;border-top:3px solid var(--accent);padding-top:14px}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-weight:500;white-space:nowrap}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tab .n{opacity:.65;font-variant-numeric:tabular-nums}
+.tab.edit{border-style:dashed;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 16px}
+.bar input{flex:1 1 240px}
+input,select,textarea{font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid var(--rule2);border-radius:9px;background:var(--panel);width:100%}
+.bar select{width:auto;min-height:46px}
+.bar input{min-height:46px}
+.list{display:grid;gap:10px;padding-bottom:28px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+.card.open{border-color:var(--rule2);box-shadow:0 1px 0 var(--rule)}
+.star{width:46px;align-self:start;margin-top:8px;height:40px;border:0;background:none;font-size:21px;line-height:1;color:var(--rule2);cursor:pointer}
+.star[aria-pressed=true]{color:#f2c14e}
+.row{display:block;text-align:left;width:100%;padding:12px 16px 12px 0;border:0;background:none;cursor:pointer}
+.cite{font-weight:600}
+.ttl{display:block;font:500 20px/1.3 Fraunces,Georgia,serif;margin:2px 0 8px}
+.ttl.miss{color:var(--mute);font-style:italic}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:13px;font-weight:600;padding:2px 9px;border-radius:6px;background:color-mix(in srgb,var(--c) 20%,transparent);color:color-mix(in srgb,var(--c) 65%,#fff)}
+.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--rule2);color:var(--mute)}
+.pill.reading{border-color:var(--accent);color:var(--accent)}
+.pill.read{background:var(--panel);border-color:var(--panel);color:var(--ink)}
+.pill.cited{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.pill.chk{border-color:var(--warn);color:var(--warn)}
+.body{grid-column:1/-1;padding:0 18px 16px 46px}
+.full{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:var(--panel);font-size:15px;overflow-wrap:anywhere}
+.body h4{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}
+.pts{margin:0;padding-left:1.15em}
+.pts li{margin:3px 0}
+.body p{margin:0}
+.notes{white-space:pre-wrap;color:var(--mute)}
+.warnbox{margin-top:12px;padding:10px 12px;border:1px solid var(--warn);border-radius:9px;color:var(--warn);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.acts a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--rule2);font-size:15px;color:inherit;text-decoration:none}
+.acts label{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.acts select{width:auto;min-height:42px;padding:6px 10px}
+.empty{padding:34px 20px;border:1px dashed var(--rule2);border-radius:12px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font:600 20px/1.3 Fraunces,Georgia,serif;margin-bottom:6px}
+.foot{display:grid;gap:12px;padding:0 0 48px}
+details.box{border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+details.box>summary{cursor:pointer;padding:16px 18px;font:600 20px/1.2 Fraunces,Georgia,serif;list-style-position:inside}
+details.box>summary small{font:400 15px "Source Sans 3",sans-serif;color:var(--mute);margin-left:6px}
+.boxin{padding:0 18px 18px}
+.boxin .acts{margin-top:0}
+.bib{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.bib li{padding-left:2em;text-indent:-2em;font-size:15px;overflow-wrap:anywhere}
+.tip{font-size:14px;color:var(--mute);margin:10px 0 0}
+dialog{width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:1px solid var(--rule2);border-radius:16px;padding:0;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.62)}
+.din{padding:22px 22px 0}
+.din h2{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 14px}
+.look{padding:14px;border-radius:12px;background:var(--panel);margin-bottom:18px}
+.look label{font-weight:600}
+.look .hint{font-size:14px;color:var(--mute);margin:2px 0 8px}
+.look textarea{min-height:70px;background:var(--bg)}
+.boxin input,.boxin select{background:var(--bg)}
+.look .acts{margin-top:10px}
+.msg{font-size:14.5px;color:var(--mute)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.fl{display:grid;gap:5px;font-size:14px;font-weight:600}
+.fl small{font-weight:400;color:var(--mute)}
+.wide{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 12px;border:1px solid var(--rule2);border-radius:9px;font-weight:500;cursor:pointer}
+.checks input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:500;padding:6px 0}
+.dfoot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:14px 22px;margin-top:18px;border-top:1px solid var(--rule);background:var(--card)}
+.dfoot .del{margin-right:auto;color:var(--warn);border-color:var(--warn)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-bottom:8px;align-items:center}
+.prow .x{color:var(--warn);border-color:var(--warn)}
+#cptext{min-height:220px;font-size:14px}
+.steps{margin:8px 0 14px;padding-left:1.3em}
+.steps li{margin:5px 0}
+.steps a,.boxin a{color:var(--accent)}
+details.abs summary{cursor:pointer;color:var(--accent);font-weight:500;padding:8px 0 2px;font-size:14.5px}
+details.abs p{margin:6px 0 0;font-size:15px}
+.zon{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.zon p{margin:0;flex:1 1 260px}
+.sync{margin-left:10px;white-space:nowrap}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mute)}
+.sync.ok::before{background:#4fb3a9}.sync.busy::before{background:var(--accent)}.sync.err{color:var(--warn)}.sync.err::before{background:var(--warn)}
+.sync button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:15px;transition:transform .25s;z-index:20}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px}
+@media(max-width:600px){.body{padding-left:18px}.prow{grid-template-columns:minmax(0,1fr) auto}.prow .nt{grid-column:1/2}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div><h1>Literature drawer</h1><p class="sub"><span id="stats"></span><span id="sync" class="sync"></span></p></div>
+    <button class="btn" id="addb" type="button">+ Add paper</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Projects"></nav>
+  <div class="bar" role="search">
+    <input id="q" type="search" placeholder="Search titles, authors, notes…" aria-label="Search">
+    <select id="st" aria-label="Show">
+      <option value="all">All papers</option><option value="to-read">To read</option><option value="reading">Reading</option><option value="read">Read</option><option value="cited">Cited</option><option value="star">Starred</option><option value="check">Needs checking</option>
+    </select>
+  </div>
+  <main class="list" id="list"></main>
+  <div class="foot">
+    <details class="box" id="gbox">
+      <summary>GitHub sync <small id="gnote">Not set up</small></summary>
+      <div class="boxin">
+        <div id="gform">
+          <p>Keep your library in a private GitHub repository. It loads on any computer, saves every change automatically, and keeps each version so nothing is lost.</p>
+          <ol class="steps">
+            <li>Create a <b>private</b> repository at <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>, for example <b>literature-drawer-data</b>. Upload your <b>library.json</b> file to it if you have one.</li>
+            <li>Make a key at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>. Set an expiration (up to a year). Under “Repository access” choose “Only select repositories” and pick that repository. Under “Permissions”, add “Contents” and set it to “Read and write”. Generate the key and copy it.</li>
+            <li>Fill in the boxes below and click Connect. Your library loads from the repository, or is saved there if it’s new.</li>
+          </ol>
+          <div class="g">
+            <label class="fl">GitHub username<input id="g-owner" autocomplete="off" spellcheck="false"></label>
+            <label class="fl">Repository name<input id="g-repo" value="literature-drawer-data" autocomplete="off" spellcheck="false"></label>
+            <label class="fl">Key<input id="g-token" type="password" autocomplete="off"></label>
+            <label class="fl">File <small>Usually library.json</small><input id="g-path" value="library.json" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="acts"><button class="btn" id="ggo" type="button">Connect</button><span class="msg" id="gmsg"></span></div>
+        </div>
+        <div id="gon" class="zon" hidden>
+          <p id="gstate"></p>
+          <button class="btn" id="gsyncb" type="button">Sync now</button>
+          <a class="ghost" id="ghist" href="https://github.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Version history ↗</a>
+          <button class="ghost" id="goff" type="button">Disconnect</button>
+          <span class="msg" id="gmsg2"></span>
+        </div>
+      </div>
+    </details>
+    <details class="box" id="zbox">
+      <summary>Zotero <small id="znote">Not connected</small></summary>
+      <div class="boxin">
+        <div id="zform">
+          <p>Two-way sync with your Zotero library. Zotero papers come into the drawer, and papers you add here go into Zotero. Your main points, “How I’ll use it” and notes are kept as one note on each paper in Zotero, and status, stars and projects become tags (like <b>status: read</b> and <b>project: ABS</b>). Edit either side and the other catches up on its own.</p>
+          <ol class="steps">
+            <li>In Zotero, make sure syncing is turned on (Settings → Sync), so your library is on zotero.org.</li>
+            <li>Open <a href="https://www.zotero.org/settings/keys" target="_blank" rel="noopener">zotero.org/settings/keys</a> and copy the number shown as “Your user ID for use in API calls”.</li>
+            <li>On the same page, click “Create new private key”. Tick <b>Allow library access</b>, <b>Allow notes access</b> and <b>Allow write access</b>, save, and copy the key. (A key without write access still works, but only from Zotero into the drawer.)</li>
+          </ol>
+          <div class="g">
+            <label class="fl">User ID<input id="z-uid" inputmode="numeric" autocomplete="off"></label>
+            <label class="fl">API key<input id="z-key" type="password" autocomplete="off"></label>
+            <label class="fl">Library<select id="z-lib"><option value="user">My library</option><option value="group">A group library</option></select></label>
+            <label class="fl" id="z-gidl" hidden>Group ID <small>The number in the group’s web address</small><input id="z-gid" inputmode="numeric"></label>
+          </div>
+          <div class="checks" style="margin-top:12px">
+            <label><input type="checkbox" id="z-cols" checked> Turn Zotero collections into projects</label>
+            <label><input type="checkbox" id="z-add" checked> Add papers from the drawer to Zotero</label>
+            <label><input type="checkbox" id="z-rem" checked> Remember on this computer</label>
+          </div>
+          <div class="acts"><button class="btn" id="zgo" type="button">Connect and sync</button><span class="msg" id="zmsg"></span></div>
+        </div>
+        <div id="zon" hidden>
+          <div class="zon"><p id="zstate"></p>
+            <button class="btn" id="zsync" type="button">Sync now</button>
+            <button class="ghost" id="zoff" type="button">Disconnect</button></div>
+          <p class="msg" id="zmsg2" style="margin:10px 0 0"></p>
+        </div>
+        <p class="tip">Deleting a paper on one side never deletes it on the other. Prefer not to connect? In Zotero, right-click a collection → Export Collection… → BibTeX or RIS, then use “Import a backup, .bib or .ris file” below.</p>
+      </div>
+    </details>
+    <details class="box" id="refbox">
+      <summary>Reference list <small id="refcount"></small></summary>
+      <div class="boxin">
+        <div class="acts">
+          <label>Style <select id="sy"><option value="apa">APA 7</option><option value="esa">Ecology (ESA)</option></select></label>
+          <button class="ghost" id="cpall" type="button">Copy list</button>
+          <button class="ghost" id="dlbib" type="button">Download .bib</button>
+          <button class="ghost" id="dlris" type="button">Download .ris</button>
+          <button class="ghost" id="dlcsv" type="button">Download .csv</button>
+        </div>
+        <ol class="bib" id="bib"></ol>
+        <p class="tip">Shows the papers in your current tab and search. .bib and .ris files open in Zotero, EndNote and Mendeley.</p>
+      </div>
+    </details>
+    <details class="box" id="backbox">
+      <summary>Backup and import <small id="backnote"></small></summary>
+      <div class="boxin">
+        <p>With GitHub sync on, you don’t need this. Without it, your library lives only in this browser, so download a backup now and then.</p>
+        <div class="acts">
+          <button class="btn" id="dljson" type="button">Download backup</button>
+          <button class="ghost" id="impb" type="button">Import a backup, .bib or .ris file</button>
+          <input type="file" id="file" accept=".json,.bib,.ris,.txt" hidden>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <form id="form">
+    <div class="din">
+      <h2 id="dtitle">Add paper</h2>
+      <div class="look">
+        <label for="lk">Find it automatically</label>
+        <p class="hint">Paste a DOI, a full citation or a BibTeX entry, then click Look up.</p>
+        <textarea id="lk" placeholder="10.3390/su14127113"></textarea>
+        <div class="acts"><button class="btn" id="lookb" type="button">Look up</button><span class="msg" id="msg"></span></div>
+      </div>
+      <div class="g">
+        <label class="fl wide">Title<input id="f-title"></label>
+        <label class="fl wide">Authors <small>One per line, like Darvill, B.</small><textarea id="f-auth" rows="3"></textarea></label>
+        <label class="fl">Year<input id="f-year" inputmode="numeric"></label>
+        <label class="fl">Journal<input id="f-journal"></label>
+        <label class="fl">Volume<input id="f-vol"></label>
+        <label class="fl">Issue<input id="f-iss"></label>
+        <label class="fl">Pages<input id="f-pages"></label>
+        <label class="fl">DOI<input id="f-doi"></label>
+        <div class="fl wide">Projects<div class="checks" id="f-projs"></div></div>
+        <label class="fl">Status<select id="f-status"><option value="to-read">To read</option><option value="reading">Reading</option><option value="read">Read</option><option value="cited">Cited</option></select></label>
+        <div class="fl">&nbsp;<div class="checks"><label><input type="checkbox" id="f-star"> Starred</label></div></div>
+        <label class="fl wide">Main points <small>One per line</small><textarea id="f-points" rows="4"></textarea></label>
+        <label class="fl wide">How I’ll use it<textarea id="f-use" rows="2"></textarea></label>
+        <label class="fl wide">Notes<textarea id="f-notes" rows="2"></textarea></label>
+      </div>
+      <details class="more">
+        <summary>More options</summary>
+        <div class="g">
+          <label class="fl">Type<select id="f-type"><option value="article">Journal article</option><option value="book">Book</option><option value="chapter">Book chapter</option><option value="other">Other</option></select></label>
+          <label class="fl">Link<input id="f-url" placeholder="https://…"></label>
+          <div class="fl wide"><div class="checks"><label><input type="checkbox" id="f-verify"> Citation details still need checking</label></div></div>
+        </div>
+      </details>
+    </div>
+    <div class="dfoot">
+      <button class="ghost del" id="f-del" type="button">Delete</button>
+      <button class="ghost" id="f-cancel" type="button">Cancel</button>
+      <button class="btn" id="f-save" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pdlg" aria-labelledby="ptitle">
+  <div class="din">
+    <h2 id="ptitle">Projects</h2>
+    <p class="msg" style="margin:0 0 12px">Rename, describe or remove projects. Removing one doesn’t delete any papers.</p>
+    <div id="prows"></div>
+    <button class="ghost" id="padd" type="button">+ Add project</button>
+  </div>
+  <div class="dfoot"><button class="ghost" id="pcancel" type="button">Cancel</button><button class="btn" id="psave" type="button">Save projects</button></div>
+</dialog>
+
+<dialog id="cdlg" aria-labelledby="ctitle">
+  <div class="din"><h2 id="ctitle">Copy this text</h2><textarea id="cptext" readonly></textarea></div>
+  <div class="dfoot"><button class="btn" id="cclose" type="button">Done</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="seed" type="application/json">{"projects":[],"papers":[]}</script>
+<script>
+{
+const KEY='literature-drawer-v2';
+const STATUSES=[['to-read','To read'],['reading','Reading'],['read','Read'],['cited','Cited']];
+const PAL=['#e0a43a','#e07a9a','#4fb3a9','#b39ddb','#6fb1e0','#9bbf7a','#ee8e7a','#9aa5b8'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={projects:[],papers:[],lastBackup:null,style:'apa',deleted:{},projectsUpdated:null};
+const view={tab:'all',status:'all',q:''};
+const open=new Set();
+let editing=null,delArm=false,storeOk=true;
+
+/* storage */
+function load(){try{const s=localStorage.getItem(KEY);if(s){D=Object.assign(D,JSON.parse(s));return}}catch(e){storeOk=false}
+  try{const s=JSON.parse($('#seed').textContent);D.projects=s.projects||[];D.papers=s.papers||[]}catch(e){}localSave()}
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(D));storeOk=true}catch(e){storeOk=false}}
+function save(){localSave();if(typeof gSchedule==='function')gSchedule();if(typeof zSchedule==='function')zSchedule()}
+const nowIso=()=>new Date().toISOString();
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* names and citations */
+const inits=r=>String(r||'').trim().split(/[\s.]+/).filter(Boolean).map(t=>t.split('-').filter(Boolean).map(x=>x.charAt(0).toUpperCase()+'.').join('-')).join(' ');
+function nm(a){a=String(a||'').trim();if(!a)return null;if(/^et al\.?$|^others$/i.test(a))return{etal:true};const i=a.indexOf(',');if(i<0)return{last:a,ini:''};return{last:a.slice(0,i).trim(),ini:inits(a.slice(i+1))}}
+function names(p){const list=[];let etal=false;for(const a of p.authors||[]){const n=nm(a);if(!n)continue;if(n.etal)etal=true;else list.push(n)}return{list,etal}}
+function shortCite(p,amp,ys){const {list,etal}=names(p);const y=p.year||'n.d.';if(!list.length)return String(p.title||'Untitled').split(/\s+/).slice(0,3).join(' ')+ys+y;if(list.length===1&&!etal)return list[0].last+ys+y;if(list.length===2&&!etal)return list[0].last+amp+list[1].last+ys+y;return list[0].last+' et al.'+ys+y}
+const intext=p=>D.style==='esa'?'('+shortCite(p,' and ',' ')+')':'('+shortCite(p,' & ',', ')+')';
+const endP=s=>{s=String(s||'').trim();return !s?'':/[.?!]$/.test(s)?s:s+'.'};
+const pg=s=>String(s||'').trim().replace(/\s*[-–—]+\s*/g,'–');
+const cleanDoi=s=>String(s||'').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
+function apaAuth(l,etal){const f=l.map(n=>n.ini?n.last+', '+n.ini:n.last);if(!f.length)return'';if(etal)return f.join(', ')+', et al.';if(f.length>20)return f.slice(0,19).join(', ')+', … '+f[f.length-1];if(f.length===1)return f[0];return f.slice(0,-1).join(', ')+', & '+f[f.length-1]}
+function esaAuth(l,etal){const f=l.map((n,i)=>!n.ini?n.last:i===0?n.last+', '+n.ini:n.ini+' '+n.last);if(!f.length)return'';if(etal)return f.join(', ')+', et al.';if(f.length===1)return f[0];if(f.length===2)return f[0]+', and '+f[1];return f.slice(0,-1).join(', ')+', and '+f[f.length-1]}
+function segs(p,style){const {list,etal}=names(p);const y=p.year||'n.d.';const d=cleanDoi(p.doi);const link=d?'https://doi.org/'+d:(/^https?:\/\//.test(p.url||'')?p.url:'');
+  const t=String(p.title||'').trim(),j=String(p.journal||'').trim(),v=String(p.volume||'').trim(),is=String(p.issue||'').trim(),pp=pg(p.pages);const S=[],a=(x,i)=>{if(x)S.push({t:x,i:!!i})};const ty=p.type||'article';
+  if(style==='esa'){a(endP(esaAuth(list,etal)||'Anonymous')+' '+y+'. ');if(ty==='book'){a(endP(t)+' ');a(endP(j))}else if(ty==='article'){a(endP(t)+' ');a(j+(v?' '+v+(is?'('+is+')':''):'')+(pp?(v?':':' ')+pp:'')+'.')}else{a(endP(t)+' ');if(j)a('In '+endP(j));if(pp)a(' '+pp+'.')}}
+  else{a((apaAuth(list,etal)||'Anonymous')+' ('+y+'). ');if(ty==='book'){a(endP(t),1);if(j)a(' '+endP(j))}else if(ty==='article'){a(endP(t)+' ');if(j){a(j,1);if(v){a(', ');a(v,1);if(is)a('('+is+')')}if(pp)a(', '+pp);a('.')}}else{a(endP(t)+' ');if(j){a('In ');a(j,1);a(pp?' (pp. '+pp+').':'.')}}}
+  if(link)a(' '+link);return S}
+const citeText=p=>segs(p,D.style).map(x=>x.t).join('').replace(/\s+/g,' ').trim();
+const citeHtml=p=>segs(p,D.style).map(x=>x.i?'<i>'+esc(x.t)+'</i>':esc(x.t)).join('');
+function bibKey(p){const l=(names(p).list[0]?.last||'anon').normalize('NFD').replace(/[^A-Za-z]/g,'');const w=(String(p.title||'').normalize('NFD').match(/[A-Za-z]{4,}/)||['ref'])[0];return (l+(p.year||'')+w).toLowerCase()}
+const realAuthors=p=>(p.authors||[]).filter(x=>!/^et al\.?$|^others$/i.test(String(x).trim()));
+function bibtex(p){const t={article:'article',book:'book',chapter:'incollection',other:'misc'}[p.type||'article']||'misc';const f=[];const add=(k,v)=>{v=String(v??'').trim();if(v)f.push('  '+k+' = {'+v.replace(/[{}]/g,'')+'}')};
+  add('author',realAuthors(p).join(' and ')+(names(p).etal?' and others':''));add('title',p.title);add(t==='book'?'publisher':t==='incollection'?'booktitle':'journal',p.journal);add('year',p.year);add('volume',p.volume);add('number',p.issue);add('pages',String(p.pages||'').replace(/\s*[-–—]+\s*/g,'--'));add('doi',cleanDoi(p.doi));add('url',p.url);
+  return '@'+t+'{'+bibKey(p)+',\n'+f.join(',\n')+'\n}'}
+function ris(p){const t={article:'JOUR',book:'BOOK',chapter:'CHAP',other:'GEN'}[p.type||'article']||'GEN';const L=['TY  - '+t];const add=(k,v)=>{v=String(v??'').trim();if(v)L.push(k+'  - '+v)};
+  realAuthors(p).forEach(a=>add('AU',a));add('PY',p.year);add('TI',p.title);add(t==='BOOK'?'PB':'T2',p.journal);add('VL',p.volume);add('IS',p.issue);const pp=pg(p.pages).split('–');add('SP',pp[0]);add('EP',pp[1]);add('DO',cleanDoi(p.doi));add('UR',p.url);
+  add('AB',p.abstract);(p.points||[]).forEach(x=>add('N1',x));L.push('ER  - ');return L.join('\n')}
+
+/* parsing imports */
+function normName(s){s=String(s||'').replace(/[{}\\]/g,'').trim();if(!s)return'';if(/^others$/i.test(s))return'et al.';if(s.includes(',')){const i=s.indexOf(',');const r=inits(s.slice(i+1));return s.slice(0,i).trim()+(r?', '+r:'')}const t=s.split(/\s+/);const l=t.pop();return t.length?l+', '+inits(t.join(' ')):l}
+function parseBib(txt){const out=[];let i=0;
+  while((i=txt.indexOf('@',i))!==-1){const m=/^@(\w+)\s*[{(]/.exec(txt.slice(i));if(!m){i++;continue}
+    const type=m[1].toLowerCase();let j=i+m[0].length;const c=txt.indexOf(',',j);if(c<0)break;j=c+1;const f={};
+    while(j<txt.length){while(j<txt.length&&/[\s,]/.test(txt[j]))j++;if(j>=txt.length||txt[j]==='}'||txt[j]===')'){j++;break}
+      const km=/^([A-Za-z_-]+)\s*=\s*/.exec(txt.slice(j));if(!km){j++;continue}const key=km[1].toLowerCase();j+=km[0].length;let val='';
+      if(txt[j]==='{'){let dp=0;const s=j;for(;j<txt.length;j++){if(txt[j]==='{')dp++;else if(txt[j]==='}'){dp--;if(dp===0){j++;break}}}val=txt.slice(s+1,j-1)}
+      else if(txt[j]==='"'){const s=++j;while(j<txt.length&&txt[j]!=='"')j++;val=txt.slice(s,j);j++}
+      else{const vm=/^[^,}\n]+/.exec(txt.slice(j));val=vm?vm[0]:'';j+=val.length}
+      f[key]=val.replace(/[{}]/g,'').replace(/\s+/g,' ').trim()}
+    if(!['comment','string','preamble'].includes(type)){const ty=type==='article'?'article':type==='book'?'book':['incollection','inbook','inproceedings'].includes(type)?'chapter':'other';
+      out.push({authors:(f.author||'').split(/\s+and\s+/i).map(normName).filter(Boolean),year:parseInt(f.year,10)||null,title:f.title||'',journal:f.journal||f.booktitle||f.publisher||'',volume:f.volume||'',issue:f.number||'',pages:pg(f.pages),doi:cleanDoi(f.doi),url:f.url||'',type:ty})}
+    i=j}
+  return out}
+function parseRis(txt){const out=[];let cur=null;
+  for(const line of txt.split(/\r?\n/)){const m=/^([A-Z][A-Z0-9])  - ?(.*)$/.exec(line);if(!m)continue;const k=m[1],v=m[2].trim();
+    if(k==='TY'){cur={authors:[],type:{JOUR:'article',BOOK:'book',CHAP:'chapter'}[v]||'other',points:[]};continue}if(!cur)continue;
+    if(k==='ER'){out.push(cur);cur=null;continue}
+    if(k==='AU'||k==='A1')cur.authors.push(normName(v));else if(k==='PY'||k==='Y1'||k==='DA'){if(!cur.year)cur.year=parseInt(v,10)||null}else if(k==='TI'||k==='T1')cur.title=v;
+    else if(k==='T2'||k==='JO'||k==='JF'||k==='PB'){if(!cur.journal)cur.journal=v}else if(k==='VL')cur.volume=v;else if(k==='IS')cur.issue=v;else if(k==='SP')cur.sp=v;else if(k==='EP')cur.ep=v;else if(k==='DO')cur.doi=cleanDoi(v);else if(k==='UR')cur.url=v;else if(k==='N1')cur.points.push(v)}
+  return out.map(p=>{p.pages=pg([p.sp,p.ep].filter(Boolean).join('-'));delete p.sp;delete p.ep;return p})}
+const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+function fromCR(it){const dp=((it.issued||it['published-print']||it['published-online']||{})['date-parts']||[[]])[0];
+  return{authors:(it.author||[]).map(a=>a.family?a.family+(a.given?', '+inits(a.given):''):(a.name||'')).filter(Boolean),year:dp&&dp[0]||null,title:strip((it.title||[''])[0]),journal:strip((it['container-title']||[''])[0])||strip(it.publisher),volume:it.volume||'',issue:it.issue||'',pages:pg(it.page||it['article-number']||''),doi:it.DOI||'',type:{'journal-article':'article','book':'book','monograph':'book','book-chapter':'chapter'}[it.type]||'other'}}
+async function crossref(q){const doi=(q.match(/10\.\d{4,9}\/[^\s"<>]+/)||[])[0];let it;
+  if(doi){const r=await fetch('https://api.crossref.org/works/'+encodeURI(doi.replace(/[.,;)\]]+$/,'')));if(r.status===404)return null;if(!r.ok)throw new Error('net');it=(await r.json()).message}
+  else{const r=await fetch('https://api.crossref.org/works?rows=1&query.bibliographic='+encodeURIComponent(q.slice(0,400)));if(!r.ok)throw new Error('net');it=((await r.json()).message.items||[])[0]}
+  return it?fromCR(it):null}
+
+/* projects */
+function projects(){const ns=D.projects.map(p=>p.name);for(const p of D.papers)for(const n of p.projects||[])if(!ns.includes(n))ns.push(n);return ns.map((n,i)=>({name:n,note:(D.projects.find(x=>x.name===n)||{}).note||'',color:PAL[i%PAL.length]}))}
+const colorOf=n=>(projects().find(p=>p.name===n)||{}).color||PAL[5];
+
+/* helpers */
+let tt;
+function toast(msg,act,fn){const t=$('#toast');t.textContent='';const s=document.createElement('span');s.textContent=msg;t.append(s);if(act){const b=document.createElement('button');b.type='button';b.textContent=act;b.onclick=()=>{t.classList.remove('on');fn()};t.append(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),act?8000:2600)}
+function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(d){try{d.close()}catch(e){d.removeAttribute('open')}}
+function showCopy(text){$('#cptext').value=text;openDlg($('#cdlg'));$('#cptext').focus();$('#cptext').select()}
+async function copy(text,label){try{await navigator.clipboard.writeText(text);toast(label||'Copied')}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.remove();ok?toast(label||'Copied'):showCopy(text)}}
+function download(name,text,type){try{const b=new Blob([text],{type:type||'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}catch(e){showCopy(text);return false}}
+const stamp=()=>new Date().toISOString().slice(0,10);
+
+/* filtering */
+const la=p=>(names(p).list[0]?.last||'~').toLowerCase();
+function visible(){const q=view.q.trim().toLowerCase();
+  return D.papers.filter(p=>{const pr=p.projects||[];if(view.tab!=='all'&&!pr.includes(view.tab))return false;
+    const s=view.status;if(s==='star'&&!p.star)return false;if(s==='check'&&!p.verify)return false;if(STATUSES.some(x=>x[0]===s)&&(p.status||'to-read')!==s)return false;
+    if(q){const h=[p.title,p.journal,(p.authors||[]).join(' '),p.year,(p.points||[]).join(' '),p.use,p.notes,pr.join(' '),p.doi,p.abstract,zNotesList(p).join(' ')].join(' ').toLowerCase();if(!h.includes(q))return false}return true})}
+
+/* rendering */
+function card(p){const isOpen=open.has(p.id);const st=STATUSES.find(s=>s[0]===(p.status||'to-read'))||STATUSES[0];const pts=(p.points||[]).filter(Boolean);
+  const d=cleanDoi(p.doi);const link=d?'https://doi.org/'+encodeURI(d):(/^https?:\/\//.test(p.url||'')?p.url:'');
+  let h='<article class="card'+(isOpen?' open':'')+'" data-id="'+esc(p.id)+'">'+
+    '<button class="star" type="button" data-a="star" aria-label="Star" aria-pressed="'+(!!p.star)+'">★</button>'+
+    '<button class="row" type="button" data-a="toggle" aria-expanded="'+isOpen+'"><span class="cite">'+esc(shortCite(p,' & ',' '))+'</span>'+
+    (p.title?'<span class="ttl">'+esc(p.title)+'</span>':'<span class="ttl miss">Title missing</span>')+
+    '<span class="meta">'+(p.projects||[]).map(n=>'<span class="chip" style="--c:'+colorOf(n)+'">'+esc(n)+'</span>').join('')+
+    '<span class="pill '+st[0]+'">'+st[1]+'</span>'+(p.verify?'<span class="pill chk">Check citation</span>':'')+(pts.length&&!isOpen?'<span class="pill">'+pts.length+' point'+(pts.length===1?'':'s')+'</span>':'')+'</span></button>';
+  if(isOpen){h+='<div class="body"><p class="full">'+citeHtml(p)+'</p>'+
+    (pts.length?'<h4>Main points</h4><ul class="pts">'+pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="notes">No main points yet. Click Edit to add them.</p>')+
+    (p.use?'<h4>How I’ll use it</h4><p>'+esc(p.use)+'</p>':'')+
+    (p.notes?'<h4>Notes</h4><p class="notes">'+esc(p.notes)+'</p>':'')+
+    (zNotesList(p).length?'<h4>Notes from Zotero</h4>'+zNotesList(p).map(n=>'<p class="notes">'+esc(n)+'</p>').join(''):'')+
+    (p.abstract?'<details class="abs"><summary>Abstract</summary><p>'+esc(p.abstract)+'</p></details>':'')+
+    (p.verify?'<div class="warnbox">These citation details haven’t been checked yet.<button class="ghost" type="button" data-a="lookup">Look up correct details</button></div>':'')+
+    '<div class="acts"><button class="ghost" type="button" data-a="cite">Copy citation</button><button class="ghost" type="button" data-a="intext">Copy '+esc(intext(p))+'</button>'+
+    (link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Open paper ↗</a>':'')+
+    (p.zkey&&/^[A-Z0-9]+$/.test(p.zkey)?'<a href="zotero://select/'+esc(p.zlib||'library')+'/items/'+esc(p.zkey)+'">Show in Zotero</a>':'')+
+    '<label>Status <select data-a="status">'+STATUSES.map(s=>'<option value="'+s[0]+'"'+(s[0]===st[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label>'+
+    '<button class="ghost" type="button" data-a="edit">Edit</button></div></div>'}
+  return h+'</article>'}
+function render(){const pr=projects();if(view.tab!=='all'&&!pr.some(p=>p.name===view.tab))view.tab='all';
+  const n=D.papers.length,tr=D.papers.filter(p=>(p.status||'to-read')==='to-read').length;
+  $('#stats').textContent=n?n+' paper'+(n===1?'':'s')+' · '+tr+' to read':'Your papers, notes and citations in one place.';syncLabel();
+  const cnt=k=>k==='all'?n:D.papers.filter(p=>(p.projects||[]).includes(k)).length;
+  $('#tabs').innerHTML='<button class="tab" type="button" data-t="all" aria-pressed="'+(view.tab==='all')+'">All <span class="n">'+n+'</span></button>'+
+    pr.map(p=>'<button class="tab" type="button" data-t="'+esc(p.name)+'" aria-pressed="'+(view.tab===p.name)+'" title="'+esc(p.note)+'"><span class="dot" style="--c:'+p.color+'"></span>'+esc(p.name)+' <span class="n">'+cnt(p.name)+'</span></button>').join('')+
+    '<button class="tab edit" type="button" id="editp">Edit projects</button>';
+  const list=visible().sort((a,b)=>(b.star?1:0)-(a.star?1:0)||String(b.added||'').localeCompare(String(a.added||'')));
+  $('#list').innerHTML=!n?'<div class="empty"><b>No papers yet</b>'+(G?'Click “+ Add paper” and paste a DOI to get started.':'Set up GitHub sync at the bottom of the page to load your library, or click “+ Add paper” to start fresh.')+'</div>':!list.length?'<div class="empty"><b>Nothing here</b>Try another tab or clear the search.</div>':list.map(card).join('');
+  const refs=visible().sort((a,b)=>la(a).localeCompare(la(b))||(a.year||0)-(b.year||0));
+  $('#refcount').textContent=refs.length+' in this view';$('#bib').innerHTML=refs.map(p=>'<li>'+citeHtml(p)+'</li>').join('');
+  $('#backnote').textContent=D.lastBackup?'Last backup '+D.lastBackup:'No backup yet';
+  if($('#q').value!==view.q)$('#q').value=view.q;$('#st').value=view.status;$('#sy').value=D.style||'apa'}
+
+/* edit dialog */
+const val=id=>$('#'+id).value.trim();const setv=(id,v)=>{$('#'+id).value=v??''};const msg=t=>{$('#msg').textContent=t};
+function projChecks(sel){$('#f-projs').innerHTML=projects().map(p=>'<label><input type="checkbox" value="'+esc(p.name)+'"'+(sel.includes(p.name)?' checked':'')+'> '+esc(p.name)+'</label>').join('')||'<span class="msg">No projects yet. Use “Edit projects” to add some.</span>'}
+function fillCitation(v){if(!v)return;if(Array.isArray(v.authors)&&v.authors.length)setv('f-auth',v.authors.join('\n'));
+  [['f-title','title'],['f-journal','journal'],['f-year','year'],['f-vol','volume'],['f-iss','issue'],['f-pages','pages'],['f-doi','doi']].forEach(([id,k])=>{if(v[k]!==undefined&&v[k]!==null&&String(v[k]).trim())setv(id,String(v[k]).trim())});
+  if(v.url)setv('f-url',v.url);if(['article','book','chapter','other'].includes(v.type))$('#f-type').value=v.type;
+  if(Array.isArray(v.points)&&v.points.length&&!val('f-points'))setv('f-points',v.points.join('\n'))}
+function openEdit(p,lookup){editing=p?p.id:null;delArm=false;$('#f-del').textContent='Delete';$('#f-del').hidden=!p;
+  const d=p||{status:'to-read',type:'article',projects:view.tab!=='all'?[view.tab]:[]};$('#dtitle').textContent=p?'Edit paper':'Add paper';msg('');
+  setv('lk','');setv('f-auth',(d.authors||[]).join('\n'));setv('f-title',d.title);setv('f-journal',d.journal);setv('f-year',d.year);setv('f-vol',d.volume);setv('f-iss',d.issue);setv('f-pages',d.pages);setv('f-doi',d.doi);setv('f-url',d.url);
+  $('#f-type').value=d.type||'article';$('#f-status').value=d.status||'to-read';$('#f-star').checked=!!d.star;$('#f-verify').checked=!!d.verify;
+  setv('f-points',(d.points||[]).join('\n'));setv('f-use',d.use);setv('f-notes',d.notes);projChecks(d.projects||[]);$('.more').open=!!d.verify;
+  openDlg($('#dlg'));
+  if(lookup&&p){setv('lk',cleanDoi(p.doi)||[(names(p).list[0]||{}).last,p.year,p.title,p.journal].filter(Boolean).join(' '));doLookup()}else (p?$('#f-title'):$('#lk')).focus()}
+async function doLookup(){const t=val('lk');if(!t){msg('Paste a DOI, citation or BibTeX entry first.');return}
+  if(/@\w+\s*[{(]/.test(t)){const r=parseBib(t);if(r.length){fillCitation(r[0]);msg('Filled in from BibTeX. Check the fields, then save.')}else msg('Couldn’t read that BibTeX entry.');return}
+  if(/^TY  - /m.test(t)){const r=parseRis(t);if(r.length){fillCitation(r[0]);msg('Filled in from RIS. Check the fields, then save.')}else msg('Couldn’t read that RIS entry.');return}
+  const b=$('#lookb');b.disabled=true;msg('Looking it up…');
+  try{const r=await crossref(t);if(!r){msg('No match found. You can fill in the fields by hand.');return}fillCitation(r);$('#f-verify').checked=false;msg('Found “'+r.title+'”. Make sure it’s the right paper, then save.')}
+  catch(e){msg('Couldn’t reach the lookup service. Check your internet connection, or fill in the fields by hand.')}
+  finally{b.disabled=false}}
+function gather(){const lines=id=>$('#'+id).value.split('\n').map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);const y=parseInt(val('f-year'),10);
+  return{authors:lines('f-auth'),year:Number.isFinite(y)?y:null,title:val('f-title'),journal:val('f-journal'),volume:val('f-vol'),issue:val('f-iss'),pages:pg(val('f-pages')),doi:cleanDoi(val('f-doi')),url:val('f-url'),type:$('#f-type').value,status:$('#f-status').value,star:$('#f-star').checked,verify:$('#f-verify').checked,projects:[...document.querySelectorAll('#f-projs input:checked')].map(i=>i.value),points:lines('f-points'),use:val('f-use'),notes:$('#f-notes').value.trim()}}
+function saveEdit(){const data=gather();if(!data.title&&!data.authors.length){msg('Add at least a title or an author before saving.');return}
+  const now=new Date().toISOString();
+  if(editing){const i=D.papers.findIndex(p=>p.id===editing);if(i>=0)D.papers[i]=Object.assign({},D.papers[i],data,{updated:now})}
+  else{const id=uid();D.papers.unshift(Object.assign({id,added:now,updated:now},data));open.add(id)}
+  save();closeDlg($('#dlg'));render();toast(editing?'Saved':'Added to your drawer')}
+function removePaper(id){const i=D.papers.findIndex(p=>p.id===id);if(i<0)return;const [p]=D.papers.splice(i,1);D.deleted=D.deleted||{};D.deleted[id]=nowIso();save();render();
+  toast('Deleted '+shortCite(p,' & ',' '),'Undo',()=>{delete D.deleted[id];p.updated=nowIso();D.papers.splice(Math.min(i,D.papers.length),0,p);save();render()})}
+
+/* projects dialog */
+let prow=[];
+function drawRows(){$('#prows').innerHTML=prow.map((r,i)=>'<div class="prow"><input data-i="'+i+'" data-k="name" value="'+esc(r.name)+'" placeholder="Name" aria-label="Project name"><input class="nt" data-i="'+i+'" data-k="note" value="'+esc(r.note)+'" placeholder="Short description" aria-label="Description"><button class="ghost x" type="button" data-x="'+i+'">Remove</button></div>').join('')||'<p class="msg">No projects.</p>'}
+function openProjects(){prow=projects().map(p=>({name:p.name,note:p.note,old:p.name}));drawRows();openDlg($('#pdlg'))}
+$('#prows').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined)prow[+i][e.target.dataset.k]=e.target.value});
+$('#prows').addEventListener('click',e=>{const x=e.target.dataset.x;if(x!==undefined){prow.splice(+x,1);drawRows()}});
+$('#padd').onclick=()=>{prow.push({name:'',note:'',old:null});drawRows();const ins=$('#prows').querySelectorAll('input[data-k=name]');ins[ins.length-1].focus()};
+$('#pcancel').onclick=()=>closeDlg($('#pdlg'));
+$('#psave').onclick=()=>{const keep=prow.map(r=>({name:r.name.trim(),note:(r.note||'').trim(),old:r.old})).filter(r=>r.name);
+  const seen=new Set();for(const r of keep){const k=r.name.toLowerCase();if(seen.has(k)){toast('Two projects share the name “'+r.name+'”');return}seen.add(k)}
+  const ren={};keep.forEach(r=>{if(r.old)ren[r.old]=r.name});
+  D.papers.forEach(p=>{p.projects=(p.projects||[]).map(n=>ren[n]).filter(Boolean)});
+  D.projects=keep.map(r=>({name:r.name,note:r.note}));D.projectsUpdated=nowIso();D.papers.forEach(p=>{p.updated=nowIso()});if(view.tab!=='all')view.tab=ren[view.tab]||'all';save();closeDlg($('#pdlg'));render();toast('Projects saved')};
+
+/* import */
+async function importFile(f){const txt=await f.text();let items=[],restore=false;
+  if(/\.json$/i.test(f.name)){try{const j=JSON.parse(txt);items=Array.isArray(j)?j:(j.papers||[]);if(Array.isArray(j.projects))for(const p of j.projects)if(p&&p.name&&!D.projects.some(x=>x.name===p.name))D.projects.push({name:String(p.name),note:String(p.note||'')});D.projectsUpdated=nowIso();restore=true}catch(e){toast('That backup file couldn’t be read.');return}}
+  else if(/^TY  - /m.test(txt))items=parseRis(txt);else items=parseBib(txt);
+  if(!items.length){toast('No references found in that file.');return}
+  const key=p=>cleanDoi(p.doi).toLowerCase()||String(p.title||'').toLowerCase().replace(/\W+/g,'');const have=new Set(D.papers.map(key));let added=0,skip=0;const now=new Date().toISOString();
+  for(const it of items){if(!it||typeof it!=='object')continue;const k=key(it);if(k&&have.has(k)){skip++;continue}have.add(k);
+    D.papers.push({id:uid(),authors:Array.isArray(it.authors)?it.authors.map(String):[],year:parseInt(it.year,10)||null,title:String(it.title||''),journal:String(it.journal||''),volume:String(it.volume||''),issue:String(it.issue||''),pages:pg(it.pages),doi:cleanDoi(it.doi),url:String(it.url||''),type:['article','book','chapter','other'].includes(it.type)?it.type:'article',status:STATUSES.some(s=>s[0]===it.status)?it.status:'to-read',star:!!it.star,verify:!!it.verify,projects:Array.isArray(it.projects)?it.projects.map(String):(view.tab!=='all'?[view.tab]:[]),points:Array.isArray(it.points)?it.points.map(String):[],use:String(it.use||''),notes:String(it.notes||''),abstract:String(it.abstract||''),zotNotes:Array.isArray(it.zotNotes)?it.zotNotes.map(String):[],...(restore?zFields(it):{}),added:it.added||now,updated:now});added++}
+  save();render();toast((restore?'Restored ':'Imported ')+added+' paper'+(added===1?'':'s')+(skip?' · '+skip+' already here':''))}
+const csvq=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+function csv(a){const h=['Citation','In-text','Authors','Year','Title','Journal','Volume','Issue','Pages','DOI','Projects','Status','Starred','Main points','How I’ll use it','Notes'];
+  return '﻿'+[h.map(csvq).join(',')].concat(a.map(p=>[citeText(p),intext(p),(p.authors||[]).join('; '),p.year,p.title,p.journal,p.volume,p.issue,p.pages,cleanDoi(p.doi),(p.projects||[]).join('; '),p.status,p.star?'yes':'',(p.points||[]).join(' | '),p.use,p.notes].map(csvq).join(','))).join('\n')}
+const refs=()=>visible().sort((a,b)=>la(a).localeCompare(la(b))||(a.year||0)-(b.year||0));
+
+/* Zotero, two-way */
+const ZKEY='literature-drawer-zotero',DTAG='literature-drawer';
+let Z=null,zBusy=false,zAgain=false,zTimer=null,zApplying=false,zLast=0;
+try{Z=JSON.parse(localStorage.getItem(ZKEY)||'null')}catch(e){}
+function saveZ(){try{if(Z&&Z.remember)localStorage.setItem(ZKEY,JSON.stringify(Z));else localStorage.removeItem(ZKEY)}catch(e){}}
+const ZF=['zkey','zlib','zver','zcitSig','ztagSig','zother','zcols','znote','znoteVer','znoteSig','znotes','zunlinked'];
+function zFields(it){const o={};for(const k of ZF)if(it[k]!==undefined)o[k]=it[k];return o}
+const zNotesList=p=>p.znotes&&typeof p.znotes==='object'?Object.values(p.znotes).filter(Boolean):(p.zotNotes||[]);
+const zprefix=()=>Z.lib==='group'?'groups/'+Z.gid:'users/'+Z.uid;
+const zhdr=x=>Object.assign({'Zotero-API-Key':Z.key,'Zotero-API-Version':'3'},x||{});
+const zerr=s=>{const e=new Error('zotero '+s);e.status=s;return e};
+async function zfetch(path,opt){opt=opt||{};const r=await fetch('https://api.zotero.org/'+zprefix()+path,{method:opt.method||'GET',body:opt.body,headers:zhdr(opt.headers),cache:'no-store'});if(!r.ok)throw zerr(r.status);return r}
+async function zget(path){let out=[],start=0;for(;;){const r=await zfetch(path+(path.includes('?')?'&':'?')+'format=json&limit=100&start='+start);const j=await r.json();if(!Array.isArray(j))break;out=out.concat(j);if(j.length<100||start>50000)break;start+=100}return out}
+async function zKeyInfo(){const r=await fetch('https://api.zotero.org/keys/current',{headers:zhdr(),cache:'no-store'});if(!r.ok)throw zerr(r.status);const j=await r.json();const a=j.access||{};
+  if(Z.lib==='group'){const gs=a.groups||{};const g=gs[Z.gid]||gs.all||{};return{write:!!g.write,notes:true}}const u=a.user||{};return{write:!!u.write,notes:u.notes!==false}}
+const htmlText=h=>{const d=new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(p|div|li|h\d)>/gi,'\n'),'text/html');return (d.body.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()};
+function fromZ(it){const d=it.data||{};const cr=d.creators||[];const au=cr.filter(c=>c.creatorType==='author');const use=au.length?au:cr;
+  const ym=String((it.meta&&it.meta.parsedDate)||d.date||'').match(/\d{4}/);const doi=d.DOI||((String(d.extra||'')).match(/DOI:\s*(\S+)/i)||[])[1]||'';
+  return{authors:use.map(c=>c.lastName?c.lastName+(c.firstName?', '+inits(c.firstName):''):(c.name||'')).filter(Boolean),year:ym?parseInt(ym[0],10):null,title:d.title||'',journal:d.publicationTitle||d.bookTitle||d.proceedingsTitle||d.publisher||d.websiteTitle||'',volume:d.volume||'',issue:d.issue||'',pages:pg(d.pages||''),doi:cleanDoi(doi),url:/^https?:\/\//.test(d.url||'')?d.url:'',type:{journalArticle:'article',book:'book',bookSection:'chapter'}[d.itemType]||'other',abstract:d.abstractNote||''}}
+function citeOnly(p){const ty={article:'journalArticle',book:'book',chapter:'bookSection',other:'document'}[p.type||'article']||'document';const d=cleanDoi(p.doi);
+  const o={title:p.title||'',creators:realAuthors(p).map(a=>{const n=nm(a);return n&&n.ini?{creatorType:'author',lastName:n.last,firstName:n.ini}:{creatorType:'author',name:n?n.last:String(a)}}),date:p.year?String(p.year):'',url:p.url||''};
+  if(ty==='journalArticle')Object.assign(o,{publicationTitle:p.journal||'',volume:p.volume||'',issue:p.issue||'',pages:p.pages||'',DOI:d});
+  else if(ty==='bookSection')Object.assign(o,{bookTitle:p.journal||'',pages:p.pages||'',extra:d?'DOI: '+d:''});
+  else Object.assign(o,{publisher:p.journal||'',extra:d?'DOI: '+d:''});
+  return{ty,o}}
+const isManaged=t=>/^status: /i.test(t)||/^project: /i.test(t)||t==='starred';
+function managed(p){const st=(STATUSES.find(s=>s[0]===(p.status||'to-read'))||STATUSES[0])[1].toLowerCase();const t=['status: '+st];(p.projects||[]).forEach(n=>t.push('project: '+n));if(p.star)t.push('starred');return [...new Set(t)].sort()}
+const mSig=a=>a.slice().sort().join('|');
+function applyTags(p,mt){const s=mt.find(x=>/^status: /i.test(x));if(s){const l=s.slice(8).trim().toLowerCase();const f=STATUSES.find(x=>x[1].toLowerCase()===l);if(f)p.status=f[0]}
+  p.star=mt.includes('starred');p.projects=mt.filter(x=>/^project: /i.test(x)).map(x=>x.slice(9).trim()).filter(Boolean)}
+const CF=['authors','year','title','journal','volume','issue','pages','doi','url','type'];
+const cSig=p=>JSON.stringify(CF.map(k=>k==='authors'?realAuthors(p).join(';'):k==='doi'?cleanDoi(p.doi).toLowerCase():k==='pages'?pg(p.pages):String(p[k]??'')));
+const nSig=p=>JSON.stringify([(p.points||[]).map(s=>String(s).trim()).filter(Boolean),String(p.use||'').trim(),String(p.notes||'').trim()]);
+const hasNote=p=>(p.points||[]).some(x=>String(x).trim())||String(p.use||'').trim()||String(p.notes||'').trim();
+function noteHtml(p){let h='<p><em>Kept in sync with Literature drawer. You can edit the sections below here or in the drawer.</em></p><h2>Main points</h2><ul>';
+  h+=((p.points||[]).filter(x=>String(x).trim()).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li></li>')+'</ul><h2>How I’ll use it</h2><p>'+esc(p.use||'')+'</p><h2>Notes</h2>';
+  return h+(String(p.notes||'').split('\n').map(l=>'<p>'+esc(l)+'</p>').join('')||'<p></p>')}
+function parseNote(html){const d=new DOMParser().parseFromString(String(html||''),'text/html');let sec=null;const o={points:[],use:[],notes:[]};
+  for(const el of d.body.querySelectorAll('h1,h2,h3,h4,p,li')){const tg=el.tagName.toLowerCase(),tx=(el.textContent||'').trim();
+    if(/^h\d$/.test(tg)){const l=tx.toLowerCase();sec=l.startsWith('main point')?'points':l.startsWith('how i')?'use':l.startsWith('note')?'notes':null;continue}
+    if(!sec||(tg==='p'&&el.closest('li')))continue;if(sec==='points'){if(tx)o.points.push(tx)}else o[sec].push(tx)}
+  return{points:o.points,use:o.use.join('\n').trim(),notes:o.notes.join('\n').trim()}}
+async function zPull(){const since=Z.libver||0,full=!since,now=nowIso(),zlib=Z.lib==='group'?'groups/'+Z.gid:'library';
+  const cols=await zget('/collections');const cname={};cols.forEach(c=>{if(c.data&&c.data.name)cname[c.key]=c.data.name});
+  const items=(await zget('/items/top'+(since?'?since='+since:''))).filter(i=>i.data&&!['attachment','note','annotation'].includes(i.data.itemType));
+  let notes=[];if(Z.notesOk!==false){try{notes=await zget('/items?itemType=note'+(since?'&since='+since:''))}catch(e){if(e.status===403)Z.notesOk=false;else throw e}}
+  let del={};if(since){try{del=await (await zfetch('/deleted?since='+since)).json()}catch(e){}}
+  let maxv=since;const bump=v=>{if(v>maxv)maxv=v};
+  const byZ=new Map(D.papers.filter(p=>p.zkey).map(p=>[p.zkey,p]));const byD=new Map(),byT=new Map();const tk=p=>String(p.title||'').toLowerCase().replace(/\W+/g,'');
+  const ix=p=>{const d=cleanDoi(p.doi).toLowerCase(),t=tk(p);if(!p.zkey){if(d&&!byD.has(d))byD.set(d,p);if(t&&!byT.has(t))byT.set(t,p)}};D.papers.forEach(ix);
+  const seen=new Set(Z.seenCols||[]);let added=0;
+  for(const it of items){bump(it.version||0);const d=it.data,c=fromZ(it),zc=cSig(c);const tags=(d.tags||[]).map(x=>x.tag);const mt=tags.filter(isManaged);const C=d.collections||[];
+    let p=byZ.get(it.key)||(c.doi&&byD.get(cleanDoi(c.doi).toLowerCase()))||(tk(c)&&byT.get(tk(c)))||null;let ch=false;
+    if(!p){p={id:uid(),added:now,updated:now,status:'to-read',star:false,points:[],use:'',notes:'',projects:[],verify:false};if(mt.length)applyTags(p,mt);if(Z.cols)p.projects=[...new Set([...p.projects,...C.map(k=>cname[k]).filter(Boolean)])];Object.assign(p,c);D.papers.push(p);added++}
+    else{if(p.zcitSig===undefined){Object.assign(p,c);ch=true}else if(zc!==p.zcitSig){const loc=cSig(p)!==p.zcitSig;if(!loc||String(d.dateModified||'')>=String(p.updated||'')){Object.assign(p,c);ch=true}}
+      if(p.abstract!==c.abstract){p.abstract=c.abstract;ch=true}
+      if(p.ztagSig!==undefined&&mSig(mt)!==p.ztagSig){applyTags(p,mt);ch=true}
+      if(Z.cols){const prev=new Set(p.zcols||[]);const plus=C.filter(k=>!prev.has(k)).map(k=>cname[k]).filter(Boolean);const minus=p.zcols?[...prev].filter(k=>!C.includes(k)).map(k=>cname[k]).filter(Boolean):[];
+        if(plus.length||minus.length){p.projects=[...new Set([...(p.projects||[]).filter(n=>!minus.includes(n)),...plus])];ch=true}}
+      if(p.verify){p.verify=false;ch=true}if(ch)p.updated=now}
+    Object.assign(p,{zkey:it.key,zlib,zver:it.version,zcitSig:zc,ztagSig:mSig(mt),zother:tags.filter(x=>!isManaged(x)),zcols:C,zunlinked:false});byZ.set(it.key,p);
+    if(Z.cols)for(const k of C)if(!seen.has(k)){seen.add(k);const n=cname[k];if(n&&!D.projects.some(x=>x.name===n)){D.projects.push({name:n,note:'Zotero collection'});D.projectsUpdated=now}}}
+  Z.seenCols=[...seen];
+  if(full)D.papers.forEach(p=>{if(p.zkey){p.znotes={};delete p.zotNotes}});
+  for(const n of notes){bump(n.version||0);const d=n.data||{};const p=byZ.get(d.parentItem);if(!p)continue;const mine=(d.tags||[]).some(x=>x.tag===DTAG)||n.key===p.znote;
+    if(mine){if(p.znote&&p.znote!==n.key)continue;p.znote=n.key;
+      if((n.version||0)>(p.znoteVer||0)){const r=parseNote(d.note);const zs=nSig(Object.assign({},p,r));
+        if(zs!==nSig(p)){const loc=p.znoteSig!==undefined&&nSig(p)!==p.znoteSig;if(!hasNote(p)||!loc||String(d.dateModified||'')>=String(p.updated||'')){Object.assign(p,r);p.updated=now}}
+        p.znoteSig=zs;p.znoteVer=n.version}
+      continue}
+    p.znotes=p.znotes||{};const tx=htmlText(d.note);if(tx)p.znotes[n.key]=tx;else delete p.znotes[n.key]}
+  for(const k of (del.items||[]))for(const p of D.papers){if(p.znotes&&p.znotes[k])delete p.znotes[k];if(p.znote===k){p.znote=null;p.znoteVer=undefined;p.znoteSig=undefined}
+    if(p.zkey===k){for(const f of ZF)delete p[f];p.zunlinked=true}}
+  Z.libver=maxv;return added}
+async function zPost(objs,create){const out=[];for(let i=0;i<objs.length;i+=50){const batch=objs.slice(i,i+50);const h={'Content-Type':'application/json'};
+    if(create)h['Zotero-Write-Token']=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const j=await (await zfetch('/items',{method:'POST',headers:h,body:JSON.stringify(batch)})).json();
+    batch.forEach((o,k)=>out.push({ok:j.successful&&j.successful[k],same:!!(j.unchanged&&j.unchanged[k]!==undefined),fail:j.failed&&j.failed[k]}))}
+  return out}
+async function zPush(){let n=0;const zlib=Z.lib==='group'?'groups/'+Z.gid:'library';
+  if(Z.addNew!==false){const todo=D.papers.filter(p=>!p.zkey&&!p.verify&&!p.zunlinked&&(p.title||realAuthors(p).length));
+    if(todo.length){const res=await zPost(todo.map(p=>{const {ty,o}=citeOnly(p);return Object.assign({itemType:ty,abstractNote:p.abstract||'',tags:managed(p).map(t=>({tag:t})),collections:[]},o)}),true);
+      res.forEach((r,i)=>{const p=todo[i];if(r.ok){Object.assign(p,{zkey:r.ok.key,zver:r.ok.version,zlib,zcitSig:cSig(p),ztagSig:mSig(managed(p)),zother:[],zcols:[]});n++}})}}
+  const ups=[],upP=[];
+  for(const p of D.papers){if(!p.zkey||p.zver===undefined)continue;const o={key:p.zkey,version:p.zver};let ch=false;
+    if(cSig(p)!==p.zcitSig){Object.assign(o,citeOnly(p).o);ch=true}
+    const m=managed(p);if(mSig(m)!==p.ztagSig){o.tags=[...(p.zother||[]),...m].map(t=>({tag:t}));ch=true}
+    if(ch){ups.push(o);upP.push(p)}}
+  if(ups.length){(await zPost(ups,false)).forEach((r,i)=>{const p=upP[i];if(r.ok||r.same){if(r.ok)p.zver=r.ok.version;p.zcitSig=cSig(p);p.ztagSig=mSig(managed(p));n++}})}
+  if(Z.notesOk!==false){const nc=[],ncP=[],nu=[],nuP=[];
+    for(const p of D.papers){if(!p.zkey||nSig(p)===p.znoteSig)continue;if(p.znote){nu.push({key:p.znote,version:p.znoteVer||0,note:noteHtml(p)});nuP.push(p)}else if(hasNote(p)){nc.push({itemType:'note',parentItem:p.zkey,note:noteHtml(p),tags:[{tag:DTAG}]});ncP.push(p)}}
+    if(nc.length)(await zPost(nc,true)).forEach((r,i)=>{const p=ncP[i];if(r.ok){p.znote=r.ok.key;p.znoteVer=r.ok.version;p.znoteSig=nSig(p);n++}});
+    if(nu.length)(await zPost(nu,false)).forEach((r,i)=>{const p=nuP[i];if(r.ok||r.same){if(r.ok)p.znoteVer=r.ok.version;p.znoteSig=nSig(p);n++}else if(r.fail&&r.fail.code===404){p.znote=null;p.znoteVer=undefined;p.znoteSig=undefined}})}
+  return n}
+function zSchedule(){if(!Z||!Z.key||!Z.write||zApplying)return;clearTimeout(zTimer);zTimer=setTimeout(()=>zSync(true),4000)}
+async function zSync(quiet){if(!Z||!Z.key)return;if(zBusy){zAgain=true;return}zBusy=true;const m=t=>{$('#zmsg').textContent=t;$('#zmsg2').textContent=t};
+  $('#zgo').disabled=$('#zsync').disabled=true;let ok=false;
+  try{if(!quiet||Z.write===undefined){m('Checking your Zotero key…');const k=await zKeyInfo();Z.write=k.write;if(!k.notes)Z.notesOk=false}
+    m('Checking Zotero for changes…');const added=await zPull();let sent=0;
+    if(Z.write){m('Sending your changes to Zotero…');sent=await zPush()}
+    Z.last=new Date().toLocaleString();zLast=Date.now();saveZ();zApplying=true;save();zApplying=false;m('');ok=true;render();
+    if(!quiet||added||sent)toast('Zotero synced'+(added?' · '+added+' new from Zotero':'')+(sent?' · '+sent+' update'+(sent===1?'':'s')+' sent to Zotero':''))}
+  catch(e){zApplying=false;saveZ();localSave();m(e.status===403?'Zotero refused the request. Check the user ID and API key, and that the key can access this library.':e.status===404?'Zotero couldn’t find that library. Check the user or group ID.':e.status===429?'Zotero asked us to slow down. It will try again later.':e.status===412?'Something changed in Zotero during the sync. It will try again shortly.':'Couldn’t reach Zotero. Check your internet connection.');if(e.status===412)zSchedule()}
+  finally{zBusy=false;$('#zgo').disabled=$('#zsync').disabled=false;zRender();if(zAgain){zAgain=false;zSchedule()}}
+  return ok}
+function zRender(){const on=!!(Z&&Z.key);$('#zform').hidden=on;$('#zon').hidden=!on;
+  $('#znote').textContent=on?(Z.write?'Two-way':'One-way')+(Z.last?' · synced '+Z.last:''):'Not connected';
+  if(on){const wait=D.papers.filter(p=>!p.zkey&&p.verify&&!p.zunlinked).length;
+    $('#zstate').textContent=(Z.lib==='group'?'Group library '+Z.gid:'Your library (user '+Z.uid+')')+'. '+(Z.write?'Changes go both ways automatically.':'Your key is read-only, so changes only come from Zotero into the drawer. To send changes back, edit the key at zotero.org/settings/keys, tick “Allow write access”, then click Sync now.')+(Z.notesOk===false?' Your key can’t read notes; tick “Allow notes access” on the key to sync main points.':'')+(Z.write&&Z.addNew!==false&&wait?' '+wait+' paper'+(wait===1?'':'s')+' will be added to Zotero once you check '+(wait===1?'its citation':'their citations')+'.':'')+(Z.remember?'':' These details are forgotten when you close this page.')}}
+$('#z-lib').onchange=e=>{$('#z-gidl').hidden=e.target.value!=='group'};
+$('#zgo').onclick=()=>{const uidv=val('z-uid'),key=val('z-key'),lib=$('#z-lib').value,gid=val('z-gid');
+  if(lib==='user'&&!/^\d+$/.test(uidv)){$('#zmsg').textContent='Enter your numeric user ID from zotero.org/settings/keys.';return}
+  if(lib==='group'&&!/^\d+$/.test(gid)){$('#zmsg').textContent='Enter the numeric group ID.';return}
+  if(!key){$('#zmsg').textContent='Paste your API key.';return}
+  Z={uid:uidv,key,lib,gid,cols:$('#z-cols').checked,addNew:$('#z-add').checked,remember:$('#z-rem').checked,last:null};zSync(false).then(ok=>{if(!ok&&!Z.last){Z=null;saveZ();zRender();$('#zform').hidden=false}})};
+$('#zsync').onclick=()=>zSync(false);
+$('#zoff').onclick=()=>{Z=null;clearTimeout(zTimer);try{localStorage.removeItem(ZKEY)}catch(e){}setv('z-key','');zRender();toast('Disconnected from Zotero. Your papers stay here and in Zotero.')};
+
+/* GitHub sync */
+const GKEY='literature-drawer-github';
+let G=null,gsha=null,gTimer=null,gBusy=false,gDirty=false,gStatus={k:'',t:''},gLastPull=0;
+try{G=JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){}
+const saveG=()=>{try{G?localStorage.setItem(GKEY,JSON.stringify(G)):localStorage.removeItem(GKEY)}catch(e){}};
+function payload(){return{version:2,projects:D.projects,projectsUpdated:D.projectsUpdated||null,papers:D.papers,deleted:D.deleted||{},style:D.style}}
+const b64e=s=>{const by=new TextEncoder().encode(s);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
+const b64d=s=>{const bin=atob(String(s).replace(/\s/g,''));const by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)};
+const gbase=()=>'https://api.github.com/repos/'+encodeURIComponent(G.owner)+'/'+encodeURIComponent(G.repo);
+const gfile=()=>gbase()+'/contents/'+String(G.path||'library.json').split('/').map(encodeURIComponent).join('/');
+const ghdr=x=>Object.assign({'Authorization':'Bearer '+G.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},x||{});
+const herr=(s)=>{const e=new Error('http '+s);e.status=s;return e};
+async function gGet(){const q='?ref='+encodeURIComponent(G.branch||'main');const r=await fetch(gfile()+q,{headers:ghdr(),cache:'no-store'});
+  if(r.status===404)return null;if(!r.ok)throw herr(r.status);const j=await r.json();let text;
+  if(j.content&&j.encoding==='base64')text=b64d(j.content);else{const r2=await fetch(gfile()+q,{headers:ghdr({'Accept':'application/vnd.github.raw'}),cache:'no-store'});if(!r2.ok)throw herr(r2.status);text=await r2.text()}
+  let data;try{data=JSON.parse(text)}catch(e){const x=herr('bad');x.bad=true;throw x}return{sha:j.sha,data}}
+async function gPut(){const body={message:'Update literature library '+nowIso().slice(0,16).replace('T',' '),content:b64e(JSON.stringify(payload(),null,1)),branch:G.branch||'main'};if(gsha)body.sha=gsha;
+  const r=await fetch(gfile(),{method:'PUT',headers:ghdr({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+  if(r.status===409||r.status===422){const e=herr(r.status);e.conflict=true;throw e}if(!r.ok)throw herr(r.status);const j=await r.json();gsha=j.content&&j.content.sha}
+function merge(R){if(!R||typeof R!=='object')return false;let localNewer=false;const rp=Array.isArray(R.papers)?R.papers:[];
+  const tomb=Object.assign({},R.deleted||{});for(const [k,v] of Object.entries(D.deleted||{})){if(!tomb[k]||tomb[k]<v){tomb[k]=v;localNewer=true}}
+  const map=new Map();for(const p of rp)if(p&&p.id)map.set(p.id,p);
+  for(const p of D.papers){const q=map.get(p.id);if(!q){if(!(R.deleted||{})[p.id])localNewer=true;map.set(p.id,p)}else if(String(p.updated||'')>String(q.updated||'')){map.set(p.id,p);localNewer=true}}
+  D.papers=[...map.values()].filter(p=>!(tomb[p.id]&&tomb[p.id]>=String(p.updated||'')));D.deleted=tomb;
+  if(String(R.projectsUpdated||'')>String(D.projectsUpdated||'')||(!D.projectsUpdated&&Array.isArray(R.projects)&&R.projects.length)){D.projects=Array.isArray(R.projects)?R.projects:[];D.projectsUpdated=R.projectsUpdated||D.projectsUpdated}
+  else if(String(D.projectsUpdated||'')>String(R.projectsUpdated||''))localNewer=true;
+  return localNewer}
+function errText(e){if(e&&e.status===401)return'Your GitHub key has expired or was revoked. Disconnect and connect with a new key.';if(e&&e.status===403)return'GitHub refused. Check that the key has Contents: Read and write for this repository.';if(e&&e.status===404)return'GitHub can’t find that repository. Check the username, repository name, and that the key includes this repository.';if(e&&e.bad)return'The library file in GitHub isn’t valid JSON. Fix or replace it in the repository.';if(e instanceof TypeError)return'offline';return'Something went wrong talking to GitHub. Try “Sync now”.'}
+function setStatus(k,t){gStatus={k,t};syncLabel();gRender()}
+function syncLabel(){const s=$('#sync');if(!s)return;s.className='sync';s.textContent='';
+  if(!G){s.append('Saved in this browser only · ');const b=document.createElement('button');b.type='button';b.textContent='set up GitHub sync';b.onclick=()=>{$('#gbox').open=true;$('#gbox').scrollIntoView({behavior:'smooth'})};s.append(b);return}
+  const k=gStatus.k;s.classList.add(k==='ok'?'ok':k==='busy'?'busy':k==='err'||k==='off'?'err':'busy');s.append(k==='ok'?'Synced to GitHub':k==='busy'?(gStatus.t||'Saving…'):k==='off'?'Offline · will sync when you’re back':k==='err'?'Not synced · see GitHub sync below':'Connecting…')}
+function gSchedule(){if(!G)return;gDirty=true;clearTimeout(gTimer);setStatus('busy','Saving…');gTimer=setTimeout(gFlush,1200)}
+async function gFlush(){if(!G)return;if(gBusy){clearTimeout(gTimer);gTimer=setTimeout(gFlush,800);return}gBusy=true;
+  try{try{await gPut()}catch(e){if(!e.conflict)throw e;const R=await gGet();gsha=R?R.sha:null;if(R)merge(R.data);localSave();render();await gPut()}gDirty=false;setStatus('ok')}
+  catch(e){const t=errText(e);setStatus(t==='offline'?'off':'err',t)}finally{gBusy=false}}
+async function gPull(){if(!G||gBusy)return;gBusy=true;setStatus('busy','Loading from GitHub…');let push=false;
+  try{const R=await gGet();gLastPull=Date.now();if(R){gsha=R.sha;push=merge(R.data)||gDirty}else{gsha=null;push=true}localSave();render();setStatus('ok')}
+  catch(e){const t=errText(e);setStatus(t==='offline'?'off':'err',t)}finally{gBusy=false}
+  if(push)gSchedule()}
+function gRender(){const on=!!G;$('#gform').hidden=on;$('#gon').hidden=!on;
+  $('#gnote').textContent=on?(gStatus.k==='ok'?'Synced':gStatus.k==='err'?'Problem':gStatus.k==='off'?'Offline':'Connected'):'Not set up';
+  if(on){$('#gstate').textContent='Saving to '+G.owner+'/'+G.repo+' ('+(G.path||'library.json')+'). Every change is kept as a version.';$('#ghist').href='https://github.com/'+encodeURIComponent(G.owner)+'/'+encodeURIComponent(G.repo)+'/commits/'+encodeURIComponent(G.branch||'main')+'/'+String(G.path||'library.json').split('/').map(encodeURIComponent).join('/');$('#gmsg2').textContent=gStatus.k==='err'?gStatus.t:''}}
+$('#ggo').onclick=async()=>{const owner=val('g-owner').replace(/^@/,''),repo=val('g-repo'),token=val('g-token'),path=val('g-path')||'library.json';const m=t=>{$('#gmsg').textContent=t};
+  if(!/^[A-Za-z0-9-]+$/.test(owner)){m('Enter your GitHub username.');return}if(!/^[A-Za-z0-9._-]+$/.test(repo)){m('Enter the repository name.');return}if(!token){m('Paste your key.');return}
+  G={owner,repo,token,path,branch:'main'};$('#ggo').disabled=true;m('Checking the repository…');
+  try{const r=await fetch(gbase(),{headers:ghdr(),cache:'no-store'});if(!r.ok)throw herr(r.status);const info=await r.json();G.branch=info.default_branch||'main';
+    if(info.private===false){m('That repository is public, so anyone could read your library. Make it private on GitHub (Settings → General → Danger zone), then connect again.');G=null;return}
+    saveG();$('#g-token').value='';m('');await gPull();toast('Connected to GitHub')}
+  catch(e){const t=errText(e);m(t==='offline'?'You seem to be offline. Try again when you’re connected.':t);G=null}
+  finally{$('#ggo').disabled=false;gRender();syncLabel()}};
+$('#gsyncb').onclick=async()=>{if(gDirty)await gFlush();await gPull()};
+$('#goff').onclick=()=>{G=null;gsha=null;clearTimeout(gTimer);gDirty=false;saveG();gRender();render();toast('Disconnected from GitHub. Your papers stay in this browser.')};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(G&&!gDirty&&Date.now()-gLastPull>30000)gPull();if(Z&&Z.key&&Date.now()-zLast>120000)zSync(true)});
+window.addEventListener('online',()=>{if(G){gDirty?gFlush():gPull()}});
+window.addEventListener('beforeunload',e=>{if(G&&gDirty){e.preventDefault();e.returnValue=''}});
+
+/* events */
+$('#tabs').addEventListener('click',e=>{if(e.target.closest('#editp')){openProjects();return}const b=e.target.closest('[data-t]');if(!b)return;view.tab=b.dataset.t;render()});
+$('#q').addEventListener('input',e=>{view.q=e.target.value;render();$('#q').focus()});
+$('#st').onchange=e=>{view.status=e.target.value;render()};
+$('#sy').onchange=e=>{D.style=e.target.value;save();render()};
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;const id=b.closest('.card').dataset.id;const p=D.papers.find(x=>x.id===id);if(!p)return;const a=b.dataset.a;
+  if(a==='toggle'){open.has(id)?open.delete(id):open.add(id);render()}
+  else if(a==='star'){p.star=!p.star;p.updated=nowIso();save();render()}
+  else if(a==='cite')copy(citeText(p),'Citation copied');
+  else if(a==='intext')copy(intext(p),'In-text citation copied');
+  else if(a==='edit')openEdit(p);
+  else if(a==='lookup')openEdit(p,true)});
+$('#list').addEventListener('change',e=>{if(e.target.dataset.a!=='status')return;const id=e.target.closest('.card').dataset.id;const p=D.papers.find(x=>x.id===id);if(!p)return;p.status=e.target.value;p.updated=new Date().toISOString();save();render();toast('Marked as '+e.target.selectedOptions[0].textContent.toLowerCase())});
+$('#addb').onclick=()=>openEdit(null);
+$('#lookb').onclick=doLookup;
+$('#lk').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doLookup()}});
+$('#form').addEventListener('submit',e=>{e.preventDefault();saveEdit()});
+$('#f-cancel').onclick=()=>closeDlg($('#dlg'));
+$('#f-del').onclick=()=>{if(!delArm){delArm=true;$('#f-del').textContent='Click again to delete';return}closeDlg($('#dlg'));removePaper(editing)};
+$('#cclose').onclick=()=>closeDlg($('#cdlg'));
+$('#cpall').onclick=()=>{const a=refs();if(a.length)copy(a.map(citeText).join('\n\n'),'Reference list copied')};
+$('#dlbib').onclick=()=>{const a=refs();if(a.length)download('references-'+stamp()+'.bib',a.map(bibtex).join('\n\n'))};
+$('#dlris').onclick=()=>{const a=refs();if(a.length)download('references-'+stamp()+'.ris',a.map(ris).join('\n\n'))};
+$('#dlcsv').onclick=()=>{const a=refs();if(a.length)download('literature-'+stamp()+'.csv',csv(a),'text/csv')};
+$('#dljson').onclick=()=>{if(download('literature-backup-'+stamp()+'.json',JSON.stringify(payload(),null,1),'application/json')){D.lastBackup=new Date().toLocaleDateString();localSave();render();toast('Backup downloaded')}};
+$('#impb').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
+window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+
+load();render();zRender();gRender();
+if(G)gPull();else $('#gbox').open=!D.papers.length;
+if(Z&&Z.key&&navigator.onLine!==false)zSync(true);
+}
+</script>
+</body>
+</html>
